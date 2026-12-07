@@ -6,6 +6,8 @@
 
 import type { MetadataRoute } from 'next';
 
+import { appUrl } from './app-url';
+
 export type SitemapChangeFreq = NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>;
 
 export interface PageConfig {
@@ -58,7 +60,7 @@ export const siteConfig: SiteConfig = {
   tagline: 'One sentence that nails the value proposition.',
   description:
     'Two-sentence pitch: what the product does, who it is for, and what makes it different from alternatives.',
-  url: process.env['NEXT_PUBLIC_APP_URL'] ?? 'https://example.com',
+  url: appUrl ?? 'https://example.com',
 
   // ─── Brand Assets ────────────────────────────────────────────────────────────
   ogImage: '/og.png',

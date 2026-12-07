@@ -11,6 +11,12 @@
 # Production
 /build
 /storybook-static
+/media
+/dist/
+
+# Cloudflare / vinext
+.vinext/
+.cloudflare/
 
 # Env files
 .env

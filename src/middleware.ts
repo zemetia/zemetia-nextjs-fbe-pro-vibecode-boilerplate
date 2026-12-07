@@ -8,13 +8,16 @@ import { applySecurityHeaders } from './proxy/security-headers';
 
 const intlMiddleware = createMiddleware(routing);
 
+// Payload admin, API, live preview, and Sentry tunnel must bypass locale prefix redirects.
+const BYPASS_INTL = /^\/(?:admin|api|preview|monitoring)(?:\/|$)/;
+
 export async function middleware(request: NextRequest) {
   // Rate limit — returns 429 early for /api/* if threshold exceeded
   const rateLimited = await applyRateLimit(request);
   if (rateLimited) return rateLimited;
 
-  // API routes — skip intl routing, only security headers
-  if (request.nextUrl.pathname.startsWith('/api')) {
+  // Admin, API, preview, and monitoring routes — skip intl routing, only security headers
+  if (BYPASS_INTL.test(request.nextUrl.pathname)) {
     return applySecurityHeaders(NextResponse.next());
   }
 
@@ -24,7 +27,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // All routes except static assets — /api is included so rate limiting applies
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)).*)',
+    // All routes except static assets and SEO files — /api is included so rate limiting applies
+    '/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|llms.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)).*)',
   ],
 };
