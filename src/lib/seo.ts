@@ -23,14 +23,19 @@ export interface BuildMetadataOptions {
   noIndex?: boolean;
 }
 
+/** Absolute URL for a localized site path. */
+export function absoluteUrl(path: string, locale: string = routing.defaultLocale): string {
+  const suffix = path === '/' ? '' : path;
+  return `${siteConfig.url}/${locale}${suffix}`;
+}
+
 /** Build hreflang alternate map for all supported locales. */
 function buildAlternates(path: string): Record<string, string> {
   const alts: Record<string, string> = {};
   for (const locale of routing.locales) {
-    const prefix = locale === routing.defaultLocale ? '' : `/${locale}`;
-    alts[locale] = `${siteConfig.url}${prefix}${path === '/' ? '' : path}`;
+    alts[locale] = absoluteUrl(path, locale);
   }
-  alts['x-default'] = `${siteConfig.url}${path === '/' ? '' : path}`;
+  alts['x-default'] = absoluteUrl(path, routing.defaultLocale);
   return alts;
 }
 
@@ -58,9 +63,7 @@ export function buildMetadata({
   const resolvedDescription = description ?? siteConfig.description;
   const resolvedOgImage = ogImage ?? siteConfig.ogImage;
 
-  const localePrefix = locale === routing.defaultLocale ? '' : `/${locale}`;
-  const canonicalPath = path === '/' ? '' : path;
-  const canonicalUrl = `${siteConfig.url}${localePrefix}${canonicalPath}`;
+  const canonicalUrl = absoluteUrl(path, locale);
 
   return {
     title: title

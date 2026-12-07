@@ -1,121 +1,160 @@
-import { useTranslations } from 'next-intl';
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
+import { CmsPage, cmsMetadata } from '@/components/cms/CmsPage';
+import { Footer } from '@/components/layout/Footer';
+import { Header } from '@/components/layout/Header';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { buttonVariants } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { Link } from '@/i18n/navigation';
+import { routing, type Locale } from '@/i18n/routing';
+import { cn } from '@/lib/cn';
+import { cmsService } from '@/services/cms.service';
 
 const STACK_ITEMS = [
-  { label: 'Next.js 15', color: 'text-white' },
-  { label: 'React 19', color: 'text-cyan-400' },
-  { label: 'TypeScript', color: 'text-blue-400' },
-  { label: 'Tailwind v4', color: 'text-teal-400' },
-  { label: 'next-intl', color: 'text-violet-400' },
-  { label: 'Zustand', color: 'text-orange-400' },
-  { label: 'Storybook 8', color: 'text-pink-400' },
-  { label: 'Vitest', color: 'text-green-400' },
+  'Next.js 16',
+  'React 19',
+  'Payload CMS 3',
+  'Cloudflare D1 + R2',
+  'vinext',
+  'TypeScript 6',
+  'Tailwind v4',
+  'next-intl',
 ] as const;
 
-export default function HomePage() {
-  const t = useTranslations('home');
+type Props = {
+  params: Promise<{ locale: string }>;
+};
+
+const resolveLocale = (value: string): Locale =>
+  routing.locales.includes(value as Locale) ? (value as Locale) : routing.defaultLocale;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  return cmsMetadata('home', resolveLocale(locale));
+}
+
+async function StarterFallback({ locale }: { locale: Locale }) {
+  const t = await getTranslations({ locale, namespace: 'home' });
 
   const features = [
-    { key: 'i18n', badge: 'next-intl v3' },
+    { key: 'i18n', badge: 'next-intl v4' },
     { key: 'components', badge: 'CVA + Tailwind' },
-    { key: 'storybook', badge: 'Storybook 8' },
-    { key: 'services', badge: 'Typed Fetch' },
+    { key: 'storybook', badge: 'Storybook 11' },
+    { key: 'services', badge: 'DTO -> VO' },
     { key: 'testing', badge: 'Vitest + RTL' },
     { key: 'typescript', badge: 'Strict Mode' },
   ] as const;
 
   return (
-    <>
-      <Header />
-      <main>
-        {/* Hero */}
-        <section className="container-page flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center py-24 text-center">
-          <Badge variant="secondary" className="mb-6">
-            {t('hero.badge')}
-          </Badge>
+    <main>
+      <section className="container-page relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center py-24 text-center">
+        <Badge variant="secondary" className="mb-6">
+          {t('hero.badge')}
+        </Badge>
 
-          <Typography
-            variant="h1"
-            className="from-foreground to-foreground-muted mb-6 max-w-3xl bg-gradient-to-b bg-clip-text text-balance text-transparent"
-            style={{ whiteSpace: 'pre-line' }}
+        <Typography
+          variant="h1"
+          className="from-foreground to-foreground-muted mb-6 max-w-3xl bg-gradient-to-b bg-clip-text text-balance text-transparent"
+          style={{ whiteSpace: 'pre-line' }}
+        >
+          {t('hero.title')}
+        </Typography>
+
+        <Typography variant="lead" className="text-foreground-muted mb-10 max-w-xl">
+          {t('hero.description')}
+        </Typography>
+
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          {/* The admin is a separate root layout — this must be a full page load, not client navigation. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/admin" className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}>
+            Open CMS Admin
+          </a>
+          <Link
+            href="/about"
+            className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'rounded-full')}
           >
-            {t('hero.title')}
-          </Typography>
+            {t('hero.ctaSecondary')}
+          </Link>
+        </div>
 
-          <Typography variant="lead" className="text-foreground-muted mb-10 max-w-xl">
-            {t('hero.description')}
-          </Typography>
-
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button size="lg">{t('hero.ctaPrimary')}</Button>
-            <Button size="lg" variant="outline">
-              {t('hero.ctaSecondary')}
-            </Button>
-          </div>
-
-          {/* Ambient glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+        >
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-          >
-            <div
-              className="absolute top-1/3 left-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-10 blur-3xl"
-              style={{ background: 'var(--color-primary)' }}
-            />
-          </div>
-        </section>
+            className="absolute top-1/3 left-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-10 blur-3xl"
+            style={{ background: 'var(--color-primary)' }}
+          />
+        </div>
+      </section>
 
-        {/* Features */}
-        <section className="container-page py-24">
-          <div className="mb-12 text-center">
-            <Typography variant="h2" className="mb-3">
-              {t('features.heading')}
-            </Typography>
-            <Typography variant="lead" className="text-foreground-muted">
-              {t('features.subheading')}
-            </Typography>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ key, badge }) => (
-              <Card key={key} className="border-gradient transition-shadow hover:shadow-lg">
-                <CardHeader>
-                  <Badge variant="outline" className="mb-2 w-fit text-xs">
-                    {badge}
-                  </Badge>
-                  <CardTitle>{t(`features.${key}.title`)}</CardTitle>
-                  <CardDescription>{t(`features.${key}.description`)}</CardDescription>
-                </CardHeader>
-                <CardContent />
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* Stack */}
-        <section className="container-page pb-24">
-          <Typography variant="h3" className="text-foreground-muted mb-8 text-center">
-            {t('stack.heading')}
+      <section className="container-page py-24">
+        <div className="mb-12 text-center">
+          <Typography variant="h2" className="mb-3">
+            {t('features.heading')}
           </Typography>
-          <div className="flex flex-wrap justify-center gap-3">
-            {STACK_ITEMS.map(({ label, color }) => (
-              <span
-                key={label}
-                className={`border-border bg-surface rounded-full border px-4 py-1.5 font-mono text-sm font-medium ${color}`}
-              >
-                {label}
-              </span>
-            ))}
-          </div>
-        </section>
-      </main>
-      <Footer />
+          <Typography variant="lead" className="text-foreground-muted">
+            {t('features.subheading')}
+          </Typography>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map(({ key, badge }) => (
+            <Card key={key} className="border-gradient transition-shadow hover:shadow-lg">
+              <CardHeader>
+                <Badge variant="outline" className="mb-2 w-fit text-xs">
+                  {badge}
+                </Badge>
+                <CardTitle>{t(`features.${key}.title`)}</CardTitle>
+                <CardDescription>{t(`features.${key}.description`)}</CardDescription>
+              </CardHeader>
+              <CardContent />
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="container-page pb-24">
+        <Typography variant="h3" className="text-foreground-muted mb-8 text-center">
+          {t('stack.heading')}
+        </Typography>
+        <div className="flex flex-wrap justify-center gap-3">
+          {STACK_ITEMS.map((label) => (
+            <span
+              key={label}
+              className="border-border bg-surface text-foreground rounded-full border px-4 py-1.5 font-mono text-sm font-medium"
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default async function HomePage({ params }: Props) {
+  const { locale: rawLocale } = await params;
+  const locale = resolveLocale(rawLocale);
+  const [page, navigation, settings] = await Promise.all([
+    cmsService.getPage('home', locale).catch(() => null),
+    cmsService.getNavigation(locale).catch(() => null),
+    cmsService.getSiteSettings(locale).catch(() => null),
+  ]);
+
+  return (
+    <>
+      <Header navigation={navigation?.header} settings={settings} />
+      {page ? (
+        <CmsPage slug="home" locale={locale} prefetchedPage={page} />
+      ) : (
+        <StarterFallback locale={locale} />
+      )}
+      <Footer navigation={navigation?.footer} settings={settings} />
     </>
   );
 }

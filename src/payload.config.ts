@@ -9,8 +9,14 @@ import type { R2StorageOptions } from '@payloadcms/storage-r2';
 import { buildConfig } from 'payload';
 import sharp from 'sharp';
 
+import { Footer } from './cms/globals/Footer';
+import { Header } from './cms/globals/Header';
+import { SiteSettings } from './cms/globals/SiteSettings';
+import { pagePath } from './cms/preview';
 import { payloadSecret } from './cms/secret';
+import { seedEndpoint } from './cms/seed';
 import { Media } from './collections/Media';
+import { Pages } from './collections/Pages';
 import { Users } from './collections/Users';
 import { appUrl } from './config/app-url';
 import { migrations } from './migrations';
@@ -99,6 +105,14 @@ const siteUrl = (/^https?:\/\//.test(rawSiteUrl) ? rawSiteUrl : `https://${rawSi
 );
 const resolvedSecret = cfEnv.secret || payloadSecret;
 
+type SeoDoc = {
+  title?: string;
+  name?: string;
+  slug?: string;
+  description?: string;
+  image?: unknown;
+};
+
 export default buildConfig({
   serverURL: siteUrl,
   // Cloudflare Workers caps PBKDF2 at 100k iterations (Payload defaults to 600k).
@@ -107,8 +121,30 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     theme: 'all',
+    meta: {
+      titleSuffix: ' · Admin Studio',
+      description: 'Content & access management studio',
+    },
+    components: {
+      graphics: { Logo: '/cms/admin/Brand#Logo', Icon: '/cms/admin/Brand#Icon' },
+      beforeDashboard: ['/cms/admin/Dashboard#Dashboard'],
+      beforeNavLinks: ['/cms/admin/NavBrand#NavBrand'],
+      logout: { Button: '/cms/admin/NavAccount#NavAccount' },
+      actions: ['/cms/admin/HeaderActions#HeaderActions'],
+    },
+    avatar: { Component: '/cms/admin/Avatar#Avatar' },
+    livePreview: {
+      collections: ['pages'],
+      breakpoints: [
+        { label: 'Mobile', name: 'mobile', width: 390, height: 844 },
+        { label: 'Tablet', name: 'tablet', width: 820, height: 1180 },
+        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+      ],
+    },
   },
-  collections: [Media, Users],
+  collections: [Pages, Media, Users],
+  globals: [SiteSettings, Header, Footer],
+  endpoints: [seedEndpoint],
   localization: {
     locales: [
       { label: 'English', code: 'en' },
@@ -125,7 +161,16 @@ export default buildConfig({
       bucket: cfEnv.r2,
       collections: { media: true },
     }),
-    seoPlugin({}),
+    seoPlugin({
+      generateTitle: ({ doc }: { doc: SeoDoc }) => doc.title ?? doc.name ?? 'MyApp',
+      generateDescription: ({ doc }: { doc: SeoDoc }) => doc.description ?? '',
+      generateImage: ({ doc }: { doc: SeoDoc }) => {
+        const img = doc.image;
+        if (typeof img === 'object' && img && 'id' in img) return img.id as number;
+        return typeof img === 'number' ? img : '';
+      },
+      generateURL: ({ doc }: { doc: SeoDoc }) => `${siteUrl}${pagePath(doc.slug) || '/'}`,
+    }),
   ],
   sharp,
   editor: lexicalEditor(),

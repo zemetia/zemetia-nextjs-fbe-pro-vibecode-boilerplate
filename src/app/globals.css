@@ -124,6 +124,64 @@
   }
 }
 
+/* ─── CMS Rich Text ───────────────────────────────────────────── */
+@layer components {
+  .prose-cms {
+    color: var(--color-foreground-muted);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  .prose-cms > * + * {
+    margin-top: 1.1em;
+  }
+  .prose-cms :is(h2, h3, h4) {
+    margin-top: 1.8em;
+    color: var(--color-foreground);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .prose-cms h2 {
+    font-size: 1.75rem;
+  }
+  .prose-cms h3 {
+    font-size: 1.35rem;
+  }
+  .prose-cms :is(h2, h3, h4):first-child {
+    margin-top: 0;
+  }
+  .prose-cms a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-cms strong {
+    color: var(--color-foreground);
+    font-weight: 600;
+  }
+  .prose-cms :is(ul, ol) {
+    padding-left: 1.25em;
+  }
+  .prose-cms ul {
+    list-style: disc;
+  }
+  .prose-cms ol {
+    list-style: decimal;
+  }
+  .prose-cms li + li {
+    margin-top: 0.35em;
+  }
+  .prose-cms blockquote {
+    border-left: 2px solid var(--color-primary);
+    padding-left: 1em;
+    color: var(--color-foreground);
+    font-style: italic;
+  }
+  .prose-cms hr {
+    border-color: var(--color-border);
+  }
+}
+
 /* ─── Custom Utilities ────────────────────────────────────────── */
 @layer utilities {
   .container-page {
