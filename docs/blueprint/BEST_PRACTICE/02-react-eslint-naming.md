@@ -10,25 +10,27 @@
 
 Default is **Server Component** (no directive). Add `'use client'` only when the component:
 
-| Needs | Requires client |
-|---|---|
-| `useState`, `useEffect`, `useRef` | yes |
-| `window`, `document`, browser API | yes |
-| Event handlers (`onClick`, `onChange`) | yes |
-| Client context consumer | yes |
-| Async data fetch, no interactivity | no — stay Server |
+| Needs                                  | Requires client  |
+| -------------------------------------- | ---------------- |
+| `useState`, `useEffect`, `useRef`      | yes              |
+| `window`, `document`, browser API      | yes              |
+| Event handlers (`onClick`, `onChange`) | yes              |
+| Client context consumer                | yes              |
+| Async data fetch, no interactivity     | no — stay Server |
 
 ### No setState in useEffect — ESLint rule `react-hooks/set-state-in-effect` enforced
 
 ```ts
 // ❌ ESLint error
-useEffect(() => { setMounted(true); }, []);
+useEffect(() => {
+  setMounted(true);
+}, []);
 
 // ✅ useSyncExternalStore for SSR-safe browser detection
 const isMounted = useSyncExternalStore(
-  (_: () => void) => () => {},  // subscribe no-op (prefix _ for noUnusedParameters)
-  () => true,                   // client snapshot
-  () => false,                  // server snapshot
+  (_: () => void) => () => {}, // subscribe no-op (prefix _ for noUnusedParameters)
+  () => true, // client snapshot
+  () => false, // server snapshot
 );
 ```
 
@@ -52,15 +54,16 @@ Required by Sentry `reactComponentAnnotation`, React DevTools, and Storybook com
 
 Config: [eslint.config.mjs](../../../eslint.config.mjs) — `npm run lint` → `eslint src --max-warnings 0`
 
-| Rule | Enforcement |
-|---|---|
-| `@typescript-eslint/consistent-type-imports` | Force `import type` for type-only |
-| `@typescript-eslint/no-unused-vars` | No dead variables |
-| `react-hooks/rules-of-hooks` | Hooks at component top level only |
-| `react-hooks/set-state-in-effect` | No `setState` inside `useEffect` |
-| `@next/next/no-html-link-for-pages` | Use `<Link>` from `@/i18n/navigation` |
+| Rule                                         | Enforcement                           |
+| -------------------------------------------- | ------------------------------------- |
+| `@typescript-eslint/consistent-type-imports` | Force `import type` for type-only     |
+| `@typescript-eslint/no-unused-vars`          | No dead variables                     |
+| `react-hooks/rules-of-hooks`                 | Hooks at component top level only     |
+| `react-hooks/set-state-in-effect`            | No `setState` inside `useEffect`      |
+| `@next/next/no-html-link-for-pages`          | Use `<Link>` from `@/i18n/navigation` |
 
 Unused-but-required params: prefix with `_`:
+
 ```ts
 const subscribe = (_: () => void) => () => {};
 ```
@@ -82,6 +85,7 @@ import { cn } from '../../lib/cn';
 ```
 
 **Import order (enforced):**
+
 1. React / next
 2. Third-party packages
 3. `@/` aliases: `lib → hooks → stores → services → components`
@@ -91,26 +95,26 @@ import { cn } from '../../lib/cn';
 
 ## Naming Conventions
 
-| Item | Convention | Example |
-|---|---|---|
-| React components | PascalCase | `UserProfile`, `LanguageSwitcher` |
-| Hooks | `use` prefix + camelCase | `useToast`, `useBreakpoint` |
-| Zustand stores | `use` prefix + `Store` suffix | `useAppStore`, `useCartStore` |
-| Services | camelCase + `Service` suffix | `healthService`, `userService` |
-| Types / interfaces | PascalCase | `ButtonProps`, `ApiError` |
-| Zod schemas | camelCase + `Schema` suffix | `loginSchema`, `emailSchema` |
-| Constants | SCREAMING_SNAKE_CASE | `MAX_RETRIES`, `BREAKPOINTS` |
-| CSS classes | kebab-case (Tailwind) | `container-page`, `text-balance` |
+| Item               | Convention                    | Example                           |
+| ------------------ | ----------------------------- | --------------------------------- |
+| React components   | PascalCase                    | `UserProfile`, `LanguageSwitcher` |
+| Hooks              | `use` prefix + camelCase      | `useToast`, `useBreakpoint`       |
+| Zustand stores     | `use` prefix + `Store` suffix | `useAppStore`, `useCartStore`     |
+| Services           | camelCase + `Service` suffix  | `healthService`, `userService`    |
+| Types / interfaces | PascalCase                    | `ButtonProps`, `ApiError`         |
+| Zod schemas        | camelCase + `Schema` suffix   | `loginSchema`, `emailSchema`      |
+| Constants          | SCREAMING_SNAKE_CASE          | `MAX_RETRIES`, `BREAKPOINTS`      |
+| CSS classes        | kebab-case (Tailwind)         | `container-page`, `text-balance`  |
 
 ---
 
 ## File and Folder Naming
 
-| Item | Convention |
-|---|---|
-| Component directories/files | PascalCase — `Button/Button.tsx` |
-| All other files | camelCase — `useToast.ts`, `health.service.ts` |
-| Route segments | lowercase — App Router convention |
+| Item                        | Convention                                     |
+| --------------------------- | ---------------------------------------------- |
+| Component directories/files | PascalCase — `Button/Button.tsx`               |
+| All other files             | camelCase — `useToast.ts`, `health.service.ts` |
+| Route segments              | lowercase — App Router convention              |
 
 ---
 

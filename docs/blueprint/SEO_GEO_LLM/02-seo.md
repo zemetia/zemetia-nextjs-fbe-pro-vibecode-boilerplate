@@ -6,11 +6,11 @@
 
 ## Files
 
-| File | Purpose |
-|---|---|
-| [`src/lib/seo.ts`](../../../src/lib/seo.ts) | `buildMetadata()` — call in every page's `generateMetadata()` |
-| [`src/app/sitemap.ts`](../../../src/app/sitemap.ts) | Auto-generates `/sitemap.xml` from `siteConfig.pages` |
-| [`src/app/robots.ts`](../../../src/app/robots.ts) | Auto-generates `/robots.txt` |
+| File                                                | Purpose                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------- |
+| [`src/lib/seo.ts`](../../../src/lib/seo.ts)         | `buildMetadata()` — call in every page's `generateMetadata()` |
+| [`src/app/sitemap.ts`](../../../src/app/sitemap.ts) | Auto-generates `/sitemap.xml` from `siteConfig.pages`         |
+| [`src/app/robots.ts`](../../../src/app/robots.ts)   | Auto-generates `/robots.txt`                                  |
 
 ---
 
@@ -42,20 +42,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 ### What buildMetadata() produces
 
-| Field | Source |
-|---|---|
-| `title` | `title` arg → `siteConfig.seo.titleTemplate` |
-| `description` | `description` arg → `siteConfig.description` |
-| `metadataBase` | `siteConfig.url` |
-| `alternates.canonical` | locale-prefixed canonical URL |
-| `alternates.languages` | hreflang for every `routing.locales` entry + `x-default` |
-| `openGraph.*` | title, description, image, locale, type, siteName |
-| `twitter.*` | card `summary_large_image`, title, description, image, creator |
-| `robots` | `index:true, follow:true` (or noindex if `noIndex:true`) |
+| Field                  | Source                                                         |
+| ---------------------- | -------------------------------------------------------------- |
+| `title`                | `title` arg → `siteConfig.seo.titleTemplate`                   |
+| `description`          | `description` arg → `siteConfig.description`                   |
+| `metadataBase`         | `siteConfig.url`                                               |
+| `alternates.canonical` | locale-prefixed canonical URL                                  |
+| `alternates.languages` | hreflang for every `routing.locales` entry + `x-default`       |
+| `openGraph.*`          | title, description, image, locale, type, siteName              |
+| `twitter.*`            | card `summary_large_image`, title, description, image, creator |
+| `robots`               | `index:true, follow:true` (or noindex if `noIndex:true`)       |
 
 ### noIndex pages
 
 Auth pages, dashboards, and any non-public route:
+
 ```ts
 return buildMetadata({ title: 'Login', path: '/login', locale, noIndex: true });
 ```
@@ -67,6 +68,7 @@ return buildMetadata({ title: 'Login', path: '/login', locale, noIndex: true });
 `buildMetadata()` automatically generates `alternates.languages` for every locale in `routing.locales`. No manual hreflang work needed.
 
 Output for `/about` with locales `['en', 'id']`:
+
 ```html
 <link rel="canonical" href="https://example.com/about" />
 <link rel="alternate" hreflang="en" href="https://example.com/about" />
@@ -83,13 +85,14 @@ Output for `/about` with locales `['en', 'id']`:
 Add/remove pages only via `siteConfig.pages`. The sitemap produces one URL per `page × locale`. Served at `/sitemap.xml`.
 
 Priority guide:
-| Page type | `priority` |
-|---|---|
-| Home | `1.0` |
-| Core product/feature | `0.9` |
-| Secondary (about, pricing) | `0.8` |
-| Blog post | `0.6` |
-| Archive/list | `0.5` |
+
+| Page type                  | `priority` |
+| -------------------------- | ---------- |
+| Home                       | `1.0`      |
+| Core product/feature       | `0.9`      |
+| Secondary (about, pricing) | `0.8`      |
+| Blog post                  | `0.6`      |
+| Archive/list               | `0.5`      |
 
 ---
 
@@ -98,6 +101,7 @@ Priority guide:
 Auto-generated at `/robots.txt` by `src/app/robots.ts`. Default allows all bots, disallows `/api/` and `/_next/`. Points to `/sitemap.xml`.
 
 To block a specific bot (e.g. during a private beta):
+
 ```ts
 // src/app/robots.ts
 rules: [

@@ -17,7 +17,7 @@ export default function AboutPage() {
         <Typography variant="h1" className="mb-4">
           About This Template
         </Typography>
-        <Typography variant="lead" className="mb-12 text-foreground-muted">
+        <Typography variant="lead" className="text-foreground-muted mb-12">
           A strict, opinionated starting point for production Next.js applications.
         </Typography>
 

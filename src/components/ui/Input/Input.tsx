@@ -35,8 +35,7 @@ const inputVariants = cva(
 export type InputVariants = VariantProps<typeof inputVariants>;
 
 export interface InputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>,
-    Pick<InputVariants, 'size'> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>, Pick<InputVariants, 'size'> {
   label?: string;
   hint?: string;
   error?: string;
@@ -46,20 +45,17 @@ export interface InputProps
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  (
-    { size, label, hint, error, leftAddon, rightAddon, className, id, required, ...props },
-    ref,
-  ) => {
+  ({ size, label, hint, error, leftAddon, rightAddon, className, id, required, ...props }, ref) => {
     const inputId = id ?? (label ? `input-${label.toLowerCase().replace(/\s+/g, '-')}` : undefined);
     const inputState: InputVariants['inputState'] = error ? 'error' : 'default';
 
     return (
       <div className="flex w-full flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-foreground">
+          <label htmlFor={inputId} className="text-foreground text-sm font-medium">
             {label}
             {required && (
-              <span className="ml-0.5 text-destructive" aria-hidden="true">
+              <span className="text-destructive ml-0.5" aria-hidden="true">
                 *
               </span>
             )}
@@ -68,7 +64,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative flex items-center">
           {leftAddon && (
-            <div className="pointer-events-none absolute left-3 flex items-center text-foreground-muted">
+            <div className="text-foreground-muted pointer-events-none absolute left-3 flex items-center">
               {leftAddon}
             </div>
           )}
@@ -78,9 +74,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             required={required}
             aria-invalid={!!error}
-            aria-describedby={
-              error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined
-            }
+            aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
             className={cn(
               inputVariants({ size, inputState }),
               leftAddon && 'pl-9',
@@ -91,19 +85,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           />
 
           {rightAddon && (
-            <div className="pointer-events-none absolute right-3 flex items-center text-foreground-muted">
+            <div className="text-foreground-muted pointer-events-none absolute right-3 flex items-center">
               {rightAddon}
             </div>
           )}
         </div>
 
         {error && (
-          <p id={`${inputId}-error`} role="alert" className="text-xs text-destructive">
+          <p id={`${inputId}-error`} role="alert" className="text-destructive text-xs">
             {error}
           </p>
         )}
         {!error && hint && (
-          <p id={`${inputId}-hint`} className="text-xs text-foreground-subtle">
+          <p id={`${inputId}-hint`} className="text-foreground-subtle text-xs">
             {hint}
           </p>
         )}

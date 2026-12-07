@@ -6,9 +6,7 @@
 
 import type { MetadataRoute } from 'next';
 
-export type SitemapChangeFreq = NonNullable<
-  MetadataRoute.Sitemap[number]['changeFrequency']
->;
+export type SitemapChangeFreq = NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>;
 
 export interface PageConfig {
   /** URL path relative to root, e.g. '/about' */
@@ -70,8 +68,7 @@ export const siteConfig: SiteConfig = {
     legalName: 'My Company, Inc.',
     foundedYear: 2024,
     industry: 'Software / SaaS',
-    targetAudience:
-      'Developers and product teams building modern web applications who need …',
+    targetAudience: 'Developers and product teams building modern web applications who need …',
     problemSolved:
       'Most teams waste weeks bootstrapping the same infrastructure decisions — auth, state, i18n, design system — before they can ship any real product value.',
     solution:

@@ -28,10 +28,7 @@ const buttonVariants = cva(
           'border border-border bg-transparent text-foreground',
           'hover:bg-surface hover:border-border-strong',
         ],
-        ghost: [
-          'bg-transparent text-foreground-muted',
-          'hover:bg-surface hover:text-foreground',
-        ],
+        ghost: ['bg-transparent text-foreground-muted', 'hover:bg-surface hover:text-foreground'],
         destructive: [
           'bg-destructive text-destructive-foreground',
           'hover:bg-destructive-hover',
@@ -62,9 +59,7 @@ const buttonVariants = cva(
 
 export type ButtonVariants = VariantProps<typeof buttonVariants>;
 
-export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    ButtonVariants {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonVariants {
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
@@ -79,14 +74,7 @@ function Spinner() {
       viewBox="0 0 24 24"
       aria-hidden="true"
     >
-      <circle
-        className="opacity-25"
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        strokeWidth="4"
-      />
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
       <path
         className="opacity-75"
         fill="currentColor"

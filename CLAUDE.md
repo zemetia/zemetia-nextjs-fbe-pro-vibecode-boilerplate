@@ -4,12 +4,13 @@
 
 > These two files are the most important context in this project. Read them at the start of every task, before touching any blueprint section or code.
 
-| File | Purpose |
-|---|---|
-| [docs/knowledge/THIS.md](docs/knowledge/THIS.md) | Developer style, project identity, do's & don'ts, ongoing insights |
-| [docs/knowledge/LEARN.md](docs/knowledge/LEARN.md) | Past mistakes and corrections — read to avoid repeating them |
+| File                                               | Purpose                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------ |
+| [docs/knowledge/THIS.md](docs/knowledge/THIS.md)   | Developer style, project identity, do's & don'ts, ongoing insights |
+| [docs/knowledge/LEARN.md](docs/knowledge/LEARN.md) | Past mistakes and corrections — read to avoid repeating them       |
 
 **Writing rules:**
+
 - After any task where a new insight or preference is discovered → append to `THIS.md`
 - When the user corrects the AI, or the AI self-identifies a mistake → append to `LEARN.md` immediately using format: `[YYYY-MM-DD] - [problem] - [solution] - [lesson]`
 
@@ -19,20 +20,20 @@
 
 ## Blueprint
 
-| Section | File |
-|---|---|
-| Index + hard constraints + checklists | [docs/blueprint/INDEX.md](docs/blueprint/INDEX.md) |
-| Project structure + file locations | [docs/blueprint/STRUCTURE.md](docs/blueprint/STRUCTURE.md) |
-| Request lifecycle + integrations | [docs/blueprint/ARCHITECTURE.md](docs/blueprint/ARCHITECTURE.md) |
+| Section                                    | File                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Index + hard constraints + checklists      | [docs/blueprint/INDEX.md](docs/blueprint/INDEX.md)                                 |
+| Project structure + file locations         | [docs/blueprint/STRUCTURE.md](docs/blueprint/STRUCTURE.md)                         |
+| Request lifecycle + integrations           | [docs/blueprint/ARCHITECTURE.md](docs/blueprint/ARCHITECTURE.md)                   |
 | **Middleware/rate limit/security headers** | [docs/blueprint/ARCHITECTURE/04-proxy.md](docs/blueprint/ARCHITECTURE/04-proxy.md) |
-| Components + CVA + tests | [docs/blueprint/COMPONENTS.md](docs/blueprint/COMPONENTS.md) |
-| Design tokens + Tailwind v4 | [docs/blueprint/DESIGN_SYSTEM.md](docs/blueprint/DESIGN_SYSTEM.md) |
-| Services + API client + Zod | [docs/blueprint/SERVICES.md](docs/blueprint/SERVICES.md) |
-| Zustand state + persistence | [docs/blueprint/STATE.md](docs/blueprint/STATE.md) |
-| i18n + routing + translations | [docs/blueprint/I18N.md](docs/blueprint/I18N.md) |
-| TypeScript + ESLint + anti-patterns | [docs/blueprint/BEST_PRACTICE.md](docs/blueprint/BEST_PRACTICE.md) |
-| **SEO + GEO + LLMs.txt** | [docs/blueprint/SEO_GEO_LLM.md](docs/blueprint/SEO_GEO_LLM.md) |
-| **Knowledge system rules** | [docs/blueprint/KNOWLEDGE.md](docs/blueprint/KNOWLEDGE.md) |
+| Components + CVA + tests                   | [docs/blueprint/COMPONENTS.md](docs/blueprint/COMPONENTS.md)                       |
+| Design tokens + Tailwind v4                | [docs/blueprint/DESIGN_SYSTEM.md](docs/blueprint/DESIGN_SYSTEM.md)                 |
+| Services + API client + Zod                | [docs/blueprint/SERVICES.md](docs/blueprint/SERVICES.md)                           |
+| Zustand state + persistence                | [docs/blueprint/STATE.md](docs/blueprint/STATE.md)                                 |
+| i18n + routing + translations              | [docs/blueprint/I18N.md](docs/blueprint/I18N.md)                                   |
+| TypeScript + ESLint + anti-patterns        | [docs/blueprint/BEST_PRACTICE.md](docs/blueprint/BEST_PRACTICE.md)                 |
+| **SEO + GEO + LLMs.txt**                   | [docs/blueprint/SEO_GEO_LLM.md](docs/blueprint/SEO_GEO_LLM.md)                     |
+| **Knowledge system rules**                 | [docs/blueprint/KNOWLEDGE.md](docs/blueprint/KNOWLEDGE.md)                         |
 
 ## Stack snapshot
 

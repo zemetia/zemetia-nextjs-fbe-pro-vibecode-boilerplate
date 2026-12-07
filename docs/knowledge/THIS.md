@@ -17,7 +17,7 @@
 
 - Template repo — the patterns here become the standard for all derived projects
 - Blueprint docs in `docs/blueprint/` are the single source of truth; AI must read them before planning
-- Knowledge docs in `docs/knowledge/` capture learned behavior that is *not* in the code
+- Knowledge docs in `docs/knowledge/` capture learned behavior that is _not_ in the code
 
 ---
 

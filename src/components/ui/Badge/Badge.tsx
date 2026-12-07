@@ -40,12 +40,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>, BadgeVarian
 export function Badge({ variant, size, dot, className, children, ...props }: BadgeProps) {
   return (
     <span className={cn(badgeVariants({ variant, size }), className)} {...props}>
-      {dot && (
-        <span
-          className="h-1.5 w-1.5 rounded-full bg-current"
-          aria-hidden="true"
-        />
-      )}
+      {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
       {children}
     </span>
   );

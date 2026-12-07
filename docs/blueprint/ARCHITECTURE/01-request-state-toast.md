@@ -42,13 +42,13 @@ src/app/[locale]/page.tsx  ← Server Component
 
 ## Provider Tree
 
-| Provider | File | Purpose |
-|---|---|---|
-| `NextIntlClientProvider` | next-intl (external) | i18n messages to client tree |
-| `PostHogProvider` | [src/providers/PostHogProvider.tsx](../../../src/providers/PostHogProvider.tsx) | posthog-js init + pageview tracking |
-| `<Suspense>` | inside PostHogProvider | Required: `useSearchParams` triggers Suspense |
-| `PostHogPageView` | [src/providers/PostHogProvider.tsx](../../../src/providers/PostHogProvider.tsx) | captures `$pageview` on route change |
-| `<Toaster />` | [src/components/ui/Sonner/Sonner.tsx](../../../src/components/ui/Sonner/Sonner.tsx) | Sonner portal outside PostHog, inside intl |
+| Provider                 | File                                                                                | Purpose                                       |
+| ------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------- |
+| `NextIntlClientProvider` | next-intl (external)                                                                | i18n messages to client tree                  |
+| `PostHogProvider`        | [src/providers/PostHogProvider.tsx](../../../src/providers/PostHogProvider.tsx)     | posthog-js init + pageview tracking           |
+| `<Suspense>`             | inside PostHogProvider                                                              | Required: `useSearchParams` triggers Suspense |
+| `PostHogPageView`        | [src/providers/PostHogProvider.tsx](../../../src/providers/PostHogProvider.tsx)     | captures `$pageview` on route change          |
+| `<Toaster />`            | [src/components/ui/Sonner/Sonner.tsx](../../../src/components/ui/Sonner/Sonner.tsx) | Sonner portal outside PostHog, inside intl    |
 
 `<Toaster />` placement: outside `PostHogProvider` — toasts are global, need no analytics context.
 

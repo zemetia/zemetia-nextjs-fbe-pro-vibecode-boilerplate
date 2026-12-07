@@ -45,11 +45,11 @@ src/middleware.ts  (Node.js — runs before route rendering)
 
 ## File Map
 
-| File | Purpose |
-|---|---|
-| [`src/middleware.ts`](../../../src/middleware.ts) | Root entry — composes all intercept logic, exports `config.matcher` |
-| [`src/proxy/rate-limit.ts`](../../../src/proxy/rate-limit.ts) | Sliding window rate limiter for `/api/*` routes |
-| [`src/proxy/security-headers.ts`](../../../src/proxy/security-headers.ts) | Attaches security headers to every response |
+| File                                                                      | Purpose                                                             |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [`src/middleware.ts`](../../../src/middleware.ts)                         | Root entry — composes all intercept logic, exports `config.matcher` |
+| [`src/proxy/rate-limit.ts`](../../../src/proxy/rate-limit.ts)             | Sliding window rate limiter for `/api/*` routes                     |
+| [`src/proxy/security-headers.ts`](../../../src/proxy/security-headers.ts) | Attaches security headers to every response                         |
 
 ---
 
@@ -65,20 +65,20 @@ Powered by **[next-limitr](https://github.com/Pallepadehat/next-limitr)**.
 
 `next-limitr` is a Route Handler HOF (`withRateLimit(config)(handler)`). In `middleware.ts` we adapt it by wrapping a noop handler — when the rate limit is hit, `next-limitr` fires our custom `handler` and returns 429 before the noop is ever called.
 
-| Detail | Value |
-|---|---|
-| Library | `next-limitr` |
-| Algorithm | `RateLimitStrategy.SLIDING_WINDOW` |
-| Default limit | 60 requests / 60 s per IP |
-| Key | `x-forwarded-for[0]` → `x-real-ip` → `'anonymous'` |
-| Applies to | `/api/*` only |
-| Response | `429` with `Retry-After`, `X-RateLimit-*` headers |
-| Storage | In-memory (default) — swap to `RedisStorage` for multi-instance |
+| Detail        | Value                                                           |
+| ------------- | --------------------------------------------------------------- |
+| Library       | `next-limitr`                                                   |
+| Algorithm     | `RateLimitStrategy.SLIDING_WINDOW`                              |
+| Default limit | 60 requests / 60 s per IP                                       |
+| Key           | `x-forwarded-for[0]` → `x-real-ip` → `'anonymous'`              |
+| Applies to    | `/api/*` only                                                   |
+| Response      | `429` with `Retry-After`, `X-RateLimit-*` headers               |
+| Storage       | In-memory (default) — swap to `RedisStorage` for multi-instance |
 
 To change the limit, edit the constants at the top of `rate-limit.ts`:
 
 ```ts
-const LIMIT = 60;        // max requests per window
+const LIMIT = 60; // max requests per window
 const WINDOW_MS = 60_000; // window duration in ms
 ```
 
@@ -106,13 +106,13 @@ const limitedNoop = withRateLimit({
 applySecurityHeaders(response: NextResponse): NextResponse
 ```
 
-| Header | Value |
-|---|---|
-| `X-Frame-Options` | `SAMEORIGIN` |
-| `X-Content-Type-Options` | `nosniff` |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `X-XSS-Protection` | `1; mode=block` |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
+| Header                      | Value                                                            |
+| --------------------------- | ---------------------------------------------------------------- |
+| `X-Frame-Options`           | `SAMEORIGIN`                                                     |
+| `X-Content-Type-Options`    | `nosniff`                                                        |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                |
+| `X-XSS-Protection`          | `1; mode=block`                                                  |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`                       |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains; preload` (production only) |
 
 ---
@@ -122,9 +122,7 @@ applySecurityHeaders(response: NextResponse): NextResponse
 ```ts
 // src/middleware.ts
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)).*)',
-  ],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)).*)'],
 };
 ```
 
@@ -146,7 +144,7 @@ export async function middleware(request: NextRequest) {
   const rateLimited = await applyRateLimit(request);
   if (rateLimited) return rateLimited;
 
-  const authBlocked = await applyAuthGuard(request);  // ← new early-exit handler
+  const authBlocked = await applyAuthGuard(request); // ← new early-exit handler
   if (authBlocked) return authBlocked;
 
   if (request.nextUrl.pathname.startsWith('/api')) {
@@ -161,13 +159,13 @@ export async function middleware(request: NextRequest) {
 
 ## Constraints
 
-| # | Rule |
-|---|---|
-| 1 | Never import React, components, or `'use client'` modules in middleware/proxy files |
-| 2 | Never call `apiClient` or `fetch` for slow data — middleware must be fast |
-| 3 | Rate limiter is in-memory — not suitable for multi-instance without KV replacement |
-| 4 | Auth logic in middleware is a first-line filter only — always re-verify inside Server Functions |
-| 5 | Use `src/middleware.ts` — never root `proxy.ts` (known production/Windows bugs in Next.js 16) |
+| #   | Rule                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------- |
+| 1   | Never import React, components, or `'use client'` modules in middleware/proxy files             |
+| 2   | Never call `apiClient` or `fetch` for slow data — middleware must be fast                       |
+| 3   | Rate limiter is in-memory — not suitable for multi-instance without KV replacement              |
+| 4   | Auth logic in middleware is a first-line filter only — always re-verify inside Server Functions |
+| 5   | Use `src/middleware.ts` — never root `proxy.ts` (known production/Windows bugs in Next.js 16)   |
 
 ---
 

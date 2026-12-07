@@ -6,15 +6,15 @@
 
 ## Stack
 
-| Package | Version | Role |
-|---|---|---|
-| `prisma` | ^7.x | ORM CLI (dev) |
-| `@prisma/client` | ^7.x | Generated query client (prod) |
-| `@prisma/adapter-pg` | ^7.x | Prisma 7 driver adapter for PostgreSQL |
-| `pg` | ^8.x | PostgreSQL node.js driver |
-| `@auth/prisma-adapter` | ^2.x | Connects NextAuth to Prisma |
-| `next-auth` | ^5 beta | Auth.js — session, JWT, providers |
-| `bcryptjs` | ^3.x | Password hashing (pure JS, no native deps) |
+| Package                | Version | Role                                       |
+| ---------------------- | ------- | ------------------------------------------ |
+| `prisma`               | ^7.x    | ORM CLI (dev)                              |
+| `@prisma/client`       | ^7.x    | Generated query client (prod)              |
+| `@prisma/adapter-pg`   | ^7.x    | Prisma 7 driver adapter for PostgreSQL     |
+| `pg`                   | ^8.x    | PostgreSQL node.js driver                  |
+| `@auth/prisma-adapter` | ^2.x    | Connects NextAuth to Prisma                |
+| `next-auth`            | ^5 beta | Auth.js — session, JWT, providers          |
+| `bcryptjs`             | ^3.x    | Password hashing (pure JS, no native deps) |
 
 ---
 
@@ -38,7 +38,7 @@ All `.prisma` files live in `prisma/schema/`. Prisma 7 merges them automatically
 import { defineConfig } from 'prisma/config';
 
 export default defineConfig({
-  schema: './prisma/schema',           // folder with *.prisma files
+  schema: './prisma/schema', // folder with *.prisma files
   datasource: { url: process.env.DATABASE_URL }, // for CLI (migrate/introspect)
   migrations: { seed: 'tsx prisma/seed.ts' },
 });
@@ -48,11 +48,11 @@ export default defineConfig({
 
 ### Schema files
 
-| File | Models |
-|---|---|
+| File                                                           | Models                                                     |
+| -------------------------------------------------------------- | ---------------------------------------------------------- |
 | [`prisma/schema/base.prisma`](../../prisma/schema/base.prisma) | `generator client` + `datasource db` (no `url` — Prisma 7) |
-| [`prisma/schema/user.prisma`](../../prisma/schema/user.prisma) | `User`, `UserRole` enum |
-| [`prisma/schema/auth.prisma`](../../prisma/schema/auth.prisma) | `Account`, `Session`, `VerificationToken` |
+| [`prisma/schema/user.prisma`](../../prisma/schema/user.prisma) | `User`, `UserRole` enum                                    |
+| [`prisma/schema/auth.prisma`](../../prisma/schema/auth.prisma) | `Account`, `Session`, `VerificationToken`                  |
 
 ### Adding a new domain model
 
@@ -73,6 +73,7 @@ model Post {
 ```
 
 Also add the back-relation to `user.prisma`:
+
 ```prisma
 model User {
   // ...existing fields
@@ -102,17 +103,17 @@ export const prisma = new PrismaClient({ adapter });
 
 ## `npm run db:*` Commands
 
-| Script | Prisma command | When to use |
-|---|---|---|
-| `npm run db:generate` | `prisma generate` | After any schema change — regenerates the client |
-| `npm run db:push` | `prisma db push` | Push schema to DB without a migration (prototype / dev only) |
-| `npm run db:pull` | `prisma db pull` | Introspect existing DB and update schema |
-| `npm run db:migrate` | `prisma migrate dev` | Create + apply a migration in development |
-| `npm run db:migrate:deploy` | `prisma migrate deploy` | Apply pending migrations in CI/production |
-| `npm run db:migrate:reset` | `prisma migrate reset --force` | Wipe DB + rerun all migrations (dev only) |
-| `npm run db:studio` | `prisma studio` | Open the Prisma data browser |
-| `npm run db:format` | `prisma format` | Format all `.prisma` files |
-| `npm run db:seed` | `tsx prisma/seed.ts` | Run the seed script (create `prisma/seed.ts` first) |
+| Script                      | Prisma command                 | When to use                                                  |
+| --------------------------- | ------------------------------ | ------------------------------------------------------------ |
+| `npm run db:generate`       | `prisma generate`              | After any schema change — regenerates the client             |
+| `npm run db:push`           | `prisma db push`               | Push schema to DB without a migration (prototype / dev only) |
+| `npm run db:pull`           | `prisma db pull`               | Introspect existing DB and update schema                     |
+| `npm run db:migrate`        | `prisma migrate dev`           | Create + apply a migration in development                    |
+| `npm run db:migrate:deploy` | `prisma migrate deploy`        | Apply pending migrations in CI/production                    |
+| `npm run db:migrate:reset`  | `prisma migrate reset --force` | Wipe DB + rerun all migrations (dev only)                    |
+| `npm run db:studio`         | `prisma studio`                | Open the Prisma data browser                                 |
+| `npm run db:format`         | `prisma format`                | Format all `.prisma` files                                   |
+| `npm run db:seed`           | `tsx prisma/seed.ts`           | Run the seed script (create `prisma/seed.ts` first)          |
 
 ---
 
@@ -120,12 +121,12 @@ export const prisma = new PrismaClient({ adapter });
 
 ### Entry points
 
-| File | Export | Purpose |
-|---|---|---|
-| [`src/auth.ts`](../../src/auth.ts) | `handlers, auth, signIn, signOut` | Single config file — imported everywhere |
-| [`src/app/api/auth/[...nextauth]/route.ts`](../../src/app/api/auth/%5B...nextauth%5D/route.ts) | `GET, POST` | HTTP handler — do not edit |
-| [`src/lib/auth.ts`](../../src/lib/auth.ts) | `getSession, requireAuth, requireRole` | Server-side session helpers |
-| [`src/types/auth.ts`](../../src/types/auth.ts) | type augmentations | Adds `id` + `role` to `Session` + `JWT` |
+| File                                                                                           | Export                                 | Purpose                                  |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------- |
+| [`src/auth.ts`](../../src/auth.ts)                                                             | `handlers, auth, signIn, signOut`      | Single config file — imported everywhere |
+| [`src/app/api/auth/[...nextauth]/route.ts`](../../src/app/api/auth/%5B...nextauth%5D/route.ts) | `GET, POST`                            | HTTP handler — do not edit               |
+| [`src/lib/auth.ts`](../../src/lib/auth.ts)                                                     | `getSession, requireAuth, requireRole` | Server-side session helpers              |
+| [`src/types/auth.ts`](../../src/types/auth.ts)                                                 | type augmentations                     | Adds `id` + `role` to `Session` + `JWT`  |
 
 ### Session strategy: JWT (default)
 
@@ -165,9 +166,9 @@ const session = await requireAuth();
 const session = await requireRole('ADMIN');
 
 // Access user from session
-session.user.id    // string
-session.user.email // string | null | undefined
-session.user.role  // string
+session.user.id; // string
+session.user.email; // string | null | undefined
+session.user.role; // string
 ```
 
 ### Client-side usage
@@ -203,13 +204,20 @@ await signOut({ redirectTo: '/' });
 ```ts
 // next-auth module — adds id + role to session.user
 declare module 'next-auth' {
-  interface Session { user: { id: string; role: string } & DefaultSession['user'] }
-  interface User { role?: string | null }
+  interface Session {
+    user: { id: string; role: string } & DefaultSession['user'];
+  }
+  interface User {
+    role?: string | null;
+  }
 }
 
 // @auth/core/jwt — note: use @auth/core/jwt, NOT next-auth/jwt (doesn't resolve in v5 beta)
 declare module '@auth/core/jwt' {
-  interface JWT { id?: string; role?: string | null }
+  interface JWT {
+    id?: string;
+    role?: string | null;
+  }
 }
 ```
 
@@ -233,11 +241,11 @@ const valid = await bcrypt.compare(plainPassword, hashedPassword);
 
 ## Environment Variables
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `AUTH_SECRET` | Yes | JWT signing + encryption key — `openssl rand -base64 32` |
-| `AUTH_URL` | Prod | Canonical origin for redirects — defaults to `NEXT_PUBLIC_APP_URL` |
+| Variable       | Required | Purpose                                                            |
+| -------------- | -------- | ------------------------------------------------------------------ |
+| `DATABASE_URL` | Yes      | PostgreSQL connection string                                       |
+| `AUTH_SECRET`  | Yes      | JWT signing + encryption key — `openssl rand -base64 32`           |
+| `AUTH_URL`     | Prod     | Canonical origin for redirects — defaults to `NEXT_PUBLIC_APP_URL` |
 
 ---
 

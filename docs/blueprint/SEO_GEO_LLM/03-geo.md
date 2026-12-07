@@ -16,14 +16,14 @@ Where traditional SEO wins clicks, GEO wins **citations in AI-generated answers*
 
 Exports schema builders and a `serializeSchema()` serializer. Render schemas as raw `<script>` tags in Server Components (safe — `JSON.stringify` escapes all HTML).
 
-| Export | Schema type | Use on |
-|---|---|---|
-| `organizationSchema()` | `Organization` | Root layout or home page — once per site |
-| `webPageSchema(opts)` | `WebPage` | Every public page |
-| `faqSchema(faqs)` | `FAQPage` | Any page with a FAQ section |
-| `breadcrumbSchema(items)` | `BreadcrumbList` | All pages except home |
-| `articleSchema(opts)` | `Article` | Blog posts, changelog, docs |
-| `serializeSchema(schema)` | — | Converts a schema to a JSON string for `dangerouslySetInnerHTML` |
+| Export                    | Schema type      | Use on                                                           |
+| ------------------------- | ---------------- | ---------------------------------------------------------------- |
+| `organizationSchema()`    | `Organization`   | Root layout or home page — once per site                         |
+| `webPageSchema(opts)`     | `WebPage`        | Every public page                                                |
+| `faqSchema(faqs)`         | `FAQPage`        | Any page with a FAQ section                                      |
+| `breadcrumbSchema(items)` | `BreadcrumbList` | All pages except home                                            |
+| `articleSchema(opts)`     | `Article`        | Blog posts, changelog, docs                                      |
+| `serializeSchema(schema)` | —                | Converts a schema to a JSON string for `dangerouslySetInnerHTML` |
 
 ---
 
@@ -49,7 +49,7 @@ export default function AboutPage() {
               description: siteConfig.pages['about']?.description ?? '',
               url: `${siteConfig.url}/about`,
               datePublished: '2024-01-01',
-            })
+            }),
           ),
         }}
       />
@@ -61,7 +61,7 @@ export default function AboutPage() {
             breadcrumbSchema([
               { name: 'Home', url: siteConfig.url },
               { name: 'About', url: `${siteConfig.url}/about` },
-            ])
+            ]),
           ),
         }}
       />
@@ -82,7 +82,7 @@ import { serializeSchema, organizationSchema } from '@/lib/structured-data';
   id="org-schema"
   type="application/ld+json"
   dangerouslySetInnerHTML={{ __html: serializeSchema(organizationSchema()) }}
-/>
+/>;
 ```
 
 ---
@@ -97,11 +97,13 @@ import { serializeSchema, faqSchema } from '@/lib/structured-data';
 const faqs = [
   {
     question: 'How long does it take to set up My Product?',
-    answer: 'Under 5 minutes — clone, run npm install, copy .env.example to .env.local, and run npm run dev.',
+    answer:
+      'Under 5 minutes — clone, run npm install, copy .env.example to .env.local, and run npm run dev.',
   },
   {
     question: 'Does My Product support TypeScript?',
-    answer: 'Yes. My Product is built with TypeScript 6 in strict mode with noUncheckedIndexedAccess.',
+    answer:
+      'Yes. My Product is built with TypeScript 6 in strict mode with noUncheckedIndexedAccess.',
   },
 ];
 
@@ -109,7 +111,7 @@ const faqs = [
   id="faq-schema"
   type="application/ld+json"
   dangerouslySetInnerHTML={{ __html: serializeSchema(faqSchema(faqs)) }}
-/>
+/>;
 ```
 
 ---
@@ -119,6 +121,7 @@ const faqs = [
 Structured data alone is not enough. The **content itself** must be GEO-optimized:
 
 ### 1. Answer the question directly in the first sentence
+
 AI overviews pull the most direct answer. Lead with the answer, then explain.
 
 ```
@@ -127,6 +130,7 @@ AI overviews pull the most direct answer. Lead with the answer, then explain.
 ```
 
 ### 2. Use specific numbers and facts
+
 AI systems prefer citable specifics over vague claims.
 
 ```
@@ -135,15 +139,19 @@ AI systems prefer citable specifics over vague claims.
 ```
 
 ### 3. Structured headings hierarchy
+
 Use H2 for major sections, H3 for sub-topics. AI parsers treat headings as topic signals.
 
 ### 4. FAQ sections on key pages
+
 Every product/feature page benefits from a FAQ section. Include real questions from `targetAudience`.
 
 ### 5. Entity clarity
+
 Mention the product name, company name, and core use case in the first 100 words of body copy. This trains entity recognition.
 
 ### 6. Cite authoritative sources when relevant
+
 AI search engines trust pages that link to primary sources (MDN, official docs, research papers).
 
 ---

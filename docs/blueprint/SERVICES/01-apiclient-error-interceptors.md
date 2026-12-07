@@ -6,12 +6,12 @@
 
 ## File Map
 
-| File | Export | Purpose |
-|---|---|---|
-| [src/services/types.ts](../../../src/services/types.ts) | `ApiError`, `RequestConfig`, interceptor types | All shared service types |
-| [src/services/client.ts](../../../src/services/client.ts) | `apiClient` | Singleton `ApiClientInstance` |
-| [src/services/health.service.ts](../../../src/services/health.service.ts) | `healthService` | Example domain service |
-| [src/services/index.ts](../../../src/services/index.ts) | barrel | `apiClient`, `ApiError`, all services |
+| File                                                                      | Export                                         | Purpose                               |
+| ------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------- |
+| [src/services/types.ts](../../../src/services/types.ts)                   | `ApiError`, `RequestConfig`, interceptor types | All shared service types              |
+| [src/services/client.ts](../../../src/services/client.ts)                 | `apiClient`                                    | Singleton `ApiClientInstance`         |
+| [src/services/health.service.ts](../../../src/services/health.service.ts) | `healthService`                                | Example domain service                |
+| [src/services/index.ts](../../../src/services/index.ts)                   | barrel                                         | `apiClient`, `ApiError`, all services |
 
 ---
 
@@ -20,7 +20,7 @@
 ```ts
 export const apiClient = new ApiClientInstance({
   baseUrl: process.env['NEXT_PUBLIC_API_URL'] ?? '',
-  timeout: 10_000,   // ms — per-request AbortController
+  timeout: 10_000, // ms — per-request AbortController
 });
 ```
 
@@ -40,12 +40,12 @@ All return `Promise<T>`. Throw `ApiError` on non-2xx responses.
 
 ```ts
 interface RequestConfig {
-  headers?:         Record<string, string>;
-  cache?:           RequestCache;          // 'no-store' | 'force-cache' | etc.
-  revalidate?:      number | false;        // Next.js ISR — seconds until revalidation
-  tags?:            string[];              // Next.js cache tags for on-demand revalidation
-  signal?:          AbortSignal;           // combined with internal timeout signal
-  timeout?:         number;               // per-request ms override, 0 = disabled
+  headers?: Record<string, string>;
+  cache?: RequestCache; // 'no-store' | 'force-cache' | etc.
+  revalidate?: number | false; // Next.js ISR — seconds until revalidation
+  tags?: string[]; // Next.js cache tags for on-demand revalidation
+  signal?: AbortSignal; // combined with internal timeout signal
+  timeout?: number; // per-request ms override, 0 = disabled
   withCredentials?: boolean;
 }
 ```
@@ -64,14 +64,14 @@ const data = await apiClient.get<User>('/me', { cache: 'no-store' });
 
 ```ts
 class ApiError extends Error {
-  status: number;    // HTTP status. 0 = network error (no response)
-  body?: unknown;    // Parsed response body if available
+  status: number; // HTTP status. 0 = network error (no response)
+  body?: unknown; // Parsed response body if available
 
-  isNotFound():      boolean  // status === 404
-  isUnauthorized():  boolean  // status === 401
-  isForbidden():     boolean  // status === 403
-  isServerError():   boolean  // status >= 500
-  isNetworkError():  boolean  // status === 0
+  isNotFound(): boolean; // status === 404
+  isUnauthorized(): boolean; // status === 401
+  isForbidden(): boolean; // status === 403
+  isServerError(): boolean; // status >= 500
+  isNetworkError(): boolean; // status === 0
 }
 ```
 
@@ -81,11 +81,18 @@ class ApiError extends Error {
 import { ApiError } from '@/services';
 import { captureError } from '@/lib/sentry';
 
-try { await apiClient.post('/checkout', cartData); }
-catch (err) {
+try {
+  await apiClient.post('/checkout', cartData);
+} catch (err) {
   if (err instanceof ApiError) {
-    if (err.isUnauthorized()) { redirect('/login'); return; }
-    if (err.isNetworkError()) { toast.error('Check your internet connection'); return; }
+    if (err.isUnauthorized()) {
+      redirect('/login');
+      return;
+    }
+    if (err.isNetworkError()) {
+      toast.error('Check your internet connection');
+      return;
+    }
     if (err.isServerError()) {
       captureError(err, { action: 'checkout' });
       toast.error('Server error. Our team has been notified.');
@@ -132,9 +139,9 @@ import '@/services/interceptors';
 ### Interceptor type signatures
 
 ```ts
-type RequestInterceptorFn  = (ctx: RequestContext) => RequestContext | Promise<RequestContext>;
+type RequestInterceptorFn = (ctx: RequestContext) => RequestContext | Promise<RequestContext>;
 type ResponseInterceptorFn = <T>(data: T, response: Response) => T | Promise<T>;
-type ErrorInterceptorFn    = (error: ApiError) => never | Promise<never>;
+type ErrorInterceptorFn = (error: ApiError) => never | Promise<never>;
 ```
 
 ---

@@ -6,13 +6,13 @@
 
 ## Configuration Files
 
-| File | Export / Purpose |
-|---|---|
-| [src/i18n/routing.ts](../../../src/i18n/routing.ts) | `routing` — `defineRouting({ locales, defaultLocale, localePrefix })` |
-| [src/i18n/navigation.ts](../../../src/i18n/navigation.ts) | `Link`, `redirect`, `usePathname`, `useRouter`, `getPathname` |
-| [src/i18n/request.ts](../../../src/i18n/request.ts) | `getRequestConfig` — loads message JSON per locale per RSC render |
-| [proxy.ts](../../../proxy.ts) | `intlMiddleware(request)` — locale detection + redirect (via `proxy.ts`, NOT `middleware.ts`) |
-| [messages/](../../../messages/) | JSON translation files per locale |
+| File                                                      | Export / Purpose                                                                              |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [src/i18n/routing.ts](../../../src/i18n/routing.ts)       | `routing` — `defineRouting({ locales, defaultLocale, localePrefix })`                         |
+| [src/i18n/navigation.ts](../../../src/i18n/navigation.ts) | `Link`, `redirect`, `usePathname`, `useRouter`, `getPathname`                                 |
+| [src/i18n/request.ts](../../../src/i18n/request.ts)       | `getRequestConfig` — loads message JSON per locale per RSC render                             |
+| [proxy.ts](../../../proxy.ts)                             | `intlMiddleware(request)` — locale detection + redirect (via `proxy.ts`, NOT `middleware.ts`) |
+| [messages/](../../../messages/)                           | JSON translation files per locale                                                             |
 
 ---
 
@@ -28,15 +28,15 @@ export const routing = defineRouting({
   // /id/about     → serves Indonesian
 });
 
-export type Locale = (typeof routing.locales)[number];  // 'en' | 'id'
+export type Locale = (typeof routing.locales)[number]; // 'en' | 'id'
 ```
 
 ### Why `localePrefix: 'always'` (not `'as-needed'`)
 
-| Mode | Default locale | Non-default | Effect |
-|---|---|---|---|
-| `'as-needed'` | `/about` (no prefix) | `/id/about` | `/*` is **not** redirected → inconsistent URLs, no locale in default paths |
-| `'always'` | `/en/about` | `/id/about` | `/*` → **always** redirects to `/{locale}/*` — consistent, no missing-locale URLs |
+| Mode          | Default locale       | Non-default | Effect                                                                            |
+| ------------- | -------------------- | ----------- | --------------------------------------------------------------------------------- |
+| `'as-needed'` | `/about` (no prefix) | `/id/about` | `/*` is **not** redirected → inconsistent URLs, no locale in default paths        |
+| `'always'`    | `/en/about`          | `/id/about` | `/*` → **always** redirects to `/{locale}/*` — consistent, no missing-locale URLs |
 
 **Always use `'always'`.** `'as-needed'` breaks the invariant that every route has a locale segment, which makes analytics, canonical URLs, and caching harder.
 
@@ -57,6 +57,7 @@ export async function proxy(request: NextRequest) {
 ```
 
 `intlMiddleware` behaviour:
+
 1. Reads `Accept-Language` header and locale cookie.
 2. Redirects un-prefixed paths to `/{locale}/*` (because `localePrefix: 'always'`).
 3. Prevents double-locale — `/en/en/about` can never be reached.
@@ -67,14 +68,14 @@ See [04-proxy.md](../ARCHITECTURE/04-proxy.md) for the full proxy flow.
 
 ## Message Files (messages/)
 
-| Path | Namespace key |
-|---|---|
-| [messages/en/common.json](../../../messages/en/common.json) | `common` |
-| [messages/en/navigation.json](../../../messages/en/navigation.json) | `navigation` |
-| [messages/en/home.json](../../../messages/en/home.json) | `home` |
-| [messages/id/common.json](../../../messages/id/common.json) | `common` |
-| [messages/id/navigation.json](../../../messages/id/navigation.json) | `navigation` |
-| [messages/id/home.json](../../../messages/id/home.json) | `home` |
+| Path                                                                | Namespace key |
+| ------------------------------------------------------------------- | ------------- |
+| [messages/en/common.json](../../../messages/en/common.json)         | `common`      |
+| [messages/en/navigation.json](../../../messages/en/navigation.json) | `navigation`  |
+| [messages/en/home.json](../../../messages/en/home.json)             | `home`        |
+| [messages/id/common.json](../../../messages/id/common.json)         | `common`      |
+| [messages/id/navigation.json](../../../messages/id/navigation.json) | `navigation`  |
+| [messages/id/home.json](../../../messages/id/home.json)             | `home`        |
 
 Namespace key = JSON filename without extension. Loaded in `src/i18n/request.ts`:
 
@@ -82,9 +83,9 @@ Namespace key = JSON filename without extension. Loaded in `src/i18n/request.ts`
 return {
   locale,
   messages: {
-    common:     (await import(`../../messages/${locale}/common.json`)).default,
+    common: (await import(`../../messages/${locale}/common.json`)).default,
     navigation: (await import(`../../messages/${locale}/navigation.json`)).default,
-    home:       (await import(`../../messages/${locale}/home.json`)).default,
+    home: (await import(`../../messages/${locale}/home.json`)).default,
   },
 };
 ```
@@ -104,7 +105,7 @@ export default function HomePage() {
 }
 
 // Client Component
-'use client';
+('use client');
 import { useTranslations } from 'next-intl';
 export function Header() {
   const t = useTranslations('navigation');

@@ -42,13 +42,13 @@ export default function HomePage() {
 
           <Typography
             variant="h1"
-            className="mb-6 max-w-3xl text-balance bg-gradient-to-b from-foreground to-foreground-muted bg-clip-text text-transparent"
+            className="from-foreground to-foreground-muted mb-6 max-w-3xl bg-gradient-to-b bg-clip-text text-balance text-transparent"
             style={{ whiteSpace: 'pre-line' }}
           >
             {t('hero.title')}
           </Typography>
 
-          <Typography variant="lead" className="mb-10 max-w-xl text-foreground-muted">
+          <Typography variant="lead" className="text-foreground-muted mb-10 max-w-xl">
             {t('hero.description')}
           </Typography>
 
@@ -65,7 +65,7 @@ export default function HomePage() {
             className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
           >
             <div
-              className="absolute left-1/2 top-1/3 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-10 blur-3xl"
+              className="absolute top-1/3 left-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-10 blur-3xl"
               style={{ background: 'var(--color-primary)' }}
             />
           </div>
@@ -100,14 +100,14 @@ export default function HomePage() {
 
         {/* Stack */}
         <section className="container-page pb-24">
-          <Typography variant="h3" className="mb-8 text-center text-foreground-muted">
+          <Typography variant="h3" className="text-foreground-muted mb-8 text-center">
             {t('stack.heading')}
           </Typography>
           <div className="flex flex-wrap justify-center gap-3">
             {STACK_ITEMS.map(({ label, color }) => (
               <span
                 key={label}
-                className={`rounded-full border border-border bg-surface px-4 py-1.5 font-mono text-sm font-medium ${color}`}
+                className={`border-border bg-surface rounded-full border px-4 py-1.5 font-mono text-sm font-medium ${color}`}
               >
                 {label}
               </span>

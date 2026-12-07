@@ -9,9 +9,6 @@ export function captureError(error: unknown, context?: Record<string, unknown>):
   });
 }
 
-export function captureMessage(
-  message: string,
-  level: Sentry.SeverityLevel = 'info',
-): void {
+export function captureMessage(message: string, level: Sentry.SeverityLevel = 'info'): void {
   Sentry.captureMessage(message, level);
 }

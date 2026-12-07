@@ -8,13 +8,9 @@ export type Prettify<T> = {
   [K in keyof T]: T[K];
 } & unknown;
 
-export type RequiredFields<T, K extends keyof T> = Prettify<
-  Omit<T, K> & Required<Pick<T, K>>
->;
+export type RequiredFields<T, K extends keyof T> = Prettify<Omit<T, K> & Required<Pick<T, K>>>;
 
-export type PartialFields<T, K extends keyof T> = Prettify<
-  Omit<T, K> & Partial<Pick<T, K>>
->;
+export type PartialFields<T, K extends keyof T> = Prettify<Omit<T, K> & Partial<Pick<T, K>>>;
 
 export interface PaginatedResponse<T> {
   data: T[];

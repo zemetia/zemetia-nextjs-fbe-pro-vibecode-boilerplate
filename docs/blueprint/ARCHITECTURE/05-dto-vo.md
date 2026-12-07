@@ -6,12 +6,12 @@
 
 ## Concept
 
-| Layer | Location | Role |
-|---|---|---|
-| **DTO** | `src/types/dtos/` | Raw API contract — matches server JSON field-for-field |
-| **Service** | `src/services/` | Fetches DTO, validates, transforms to VO |
-| **VO** | `src/types/value-objects/` | Client-ready shape — formatted, derived, camelCase |
-| **Page / Component** | `src/app/[locale]/` | Consumes VO only — never sees raw DTO |
+| Layer                | Location                   | Role                                                   |
+| -------------------- | -------------------------- | ------------------------------------------------------ |
+| **DTO**              | `src/types/dtos/`          | Raw API contract — matches server JSON field-for-field |
+| **Service**          | `src/services/`            | Fetches DTO, validates, transforms to VO               |
+| **VO**               | `src/types/value-objects/` | Client-ready shape — formatted, derived, camelCase     |
+| **Page / Component** | `src/app/[locale]/`        | Consumes VO only — never sees raw DTO                  |
 
 ---
 
@@ -53,25 +53,29 @@ Page / Component  src/app/[locale]/...
 // src/services/admin.service.ts
 import { apiClient } from './client';
 import type { AdminDTO, AdminListDTO } from '@/types/dtos';
-import type { AdminVO, AdminListVO }   from '@/types/value-objects';
+import type { AdminVO, AdminListVO } from '@/types/value-objects';
 
 const ROLE_LABELS: Record<AdminDTO['role'], string> = {
   super_admin: 'Super Admin',
-  admin:       'Admin',
-  moderator:   'Moderator',
+  admin: 'Admin',
+  moderator: 'Moderator',
 };
 
 function toAdminVO(dto: AdminDTO): AdminVO {
   return {
-    id:          dto.id,
-    fullName:    dto.full_name,
-    email:       dto.email,
-    role:        dto.role,
-    roleLabel:   ROLE_LABELS[dto.role],
-    isActive:    dto.is_active,
+    id: dto.id,
+    fullName: dto.full_name,
+    email: dto.email,
+    role: dto.role,
+    roleLabel: ROLE_LABELS[dto.role],
+    isActive: dto.is_active,
     statusLabel: dto.is_active ? 'Active' : 'Inactive',
-    createdAt:   new Date(dto.created_at).toLocaleDateString('en-US', { dateStyle: 'medium' }),
-    initials:    dto.full_name.split(' ').map(n => n.charAt(0)).join('').toUpperCase(),
+    createdAt: new Date(dto.created_at).toLocaleDateString('en-US', { dateStyle: 'medium' }),
+    initials: dto.full_name
+      .split(' ')
+      .map((n) => n.charAt(0))
+      .join('')
+      .toUpperCase(),
   };
 }
 
@@ -82,12 +86,12 @@ export const adminService = {
       tags: ['admins'],
     });
     return {
-      items:      dto.data.map(toAdminVO),
-      total:      dto.total,
-      page:       dto.page,
-      pageSize:   dto.page_size,
+      items: dto.data.map(toAdminVO),
+      total: dto.total,
+      page: dto.page,
+      pageSize: dto.page_size,
       totalPages: dto.total_pages,
-      isEmpty:    dto.total === 0,
+      isEmpty: dto.total === 0,
     };
   },
 
@@ -107,7 +111,7 @@ export const adminService = {
 ```ts
 // Services — may import both DTO and VO
 import type { AdminDTO, AdminListDTO } from '@/types/dtos';
-import type { AdminVO, AdminListVO }   from '@/types/value-objects';
+import type { AdminVO, AdminListVO } from '@/types/value-objects';
 
 // Pages & Components — VO only
 import type { AdminVO } from '@/types/value-objects';

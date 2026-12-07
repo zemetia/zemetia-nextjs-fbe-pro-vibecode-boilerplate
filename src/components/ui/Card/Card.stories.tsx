@@ -22,7 +22,7 @@ export const Default: Story = {
         <CardDescription>A description of what this card contains.</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-foreground-muted">Card body content goes here.</p>
+        <p className="text-foreground-muted text-sm">Card body content goes here.</p>
       </CardContent>
     </Card>
   ),
@@ -36,13 +36,17 @@ export const WithFooter: Story = {
         <CardDescription>This action cannot be undone.</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-foreground-muted">
+        <p className="text-foreground-muted text-sm">
           Are you sure you want to delete this resource?
         </p>
       </CardContent>
       <CardFooter className="gap-2">
-        <Button size="sm" variant="destructive">Delete</Button>
-        <Button size="sm" variant="ghost">Cancel</Button>
+        <Button size="sm" variant="destructive">
+          Delete
+        </Button>
+        <Button size="sm" variant="ghost">
+          Cancel
+        </Button>
       </CardFooter>
     </Card>
   ),
@@ -52,7 +56,9 @@ export const WithBadge: Story = {
   render: () => (
     <Card className="w-72">
       <CardHeader>
-        <Badge variant="outline" className="mb-1 w-fit">next-intl v3</Badge>
+        <Badge variant="outline" className="mb-1 w-fit">
+          next-intl v3
+        </Badge>
         <CardTitle>Internationalization</CardTitle>
         <CardDescription>Type-safe i18n with server and client support.</CardDescription>
       </CardHeader>

@@ -15,11 +15,10 @@ export function Footer({ className }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className={cn('border-t border-border/50 bg-surface', className)}>
+    <footer className={cn('border-border/50 bg-surface border-t', className)}>
       <div className="container-page flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
-        <p className="text-sm text-foreground-subtle">
-          © {year} NextTemplate. Built with{' '}
-          <span className="text-primary">♥</span>
+        <p className="text-foreground-subtle text-sm">
+          © {year} NextTemplate. Built with <span className="text-primary">♥</span>
         </p>
 
         <nav aria-label="Footer links" className="flex flex-wrap items-center gap-4">
@@ -29,7 +28,7 @@ export function Footer({ className }: FooterProps) {
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-foreground-subtle transition-colors hover:text-foreground"
+              className="text-foreground-subtle hover:text-foreground text-sm transition-colors"
             >
               {label}
             </a>

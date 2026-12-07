@@ -6,11 +6,11 @@
 
 ## File Map
 
-| File | Export | Purpose |
-|---|---|---|
-| [src/stores/app.store.ts](../../../src/stores/app.store.ts) | `useAppStore` | Global UI: `theme`, `sidebarOpen` |
+| File                                                                                        | Export                | Purpose                                       |
+| ------------------------------------------------------------------------------------------- | --------------------- | --------------------------------------------- |
+| [src/stores/app.store.ts](../../../src/stores/app.store.ts)                                 | `useAppStore`         | Global UI: `theme`, `sidebarOpen`             |
 | [src/stores/middleware/cookie-storage.ts](../../../src/stores/middleware/cookie-storage.ts) | `createCookieStorage` | Zustand persist adapter via `document.cookie` |
-| [src/stores/index.ts](../../../src/stores/index.ts) | barrel | `useAppStore`, `createCookieStorage` |
+| [src/stores/index.ts](../../../src/stores/index.ts)                                         | barrel                | `useAppStore`, `createCookieStorage`          |
 
 ---
 
@@ -57,7 +57,7 @@ export const useAppStore = create<AppState & AppActions>()(
 import { useAppStore } from '@/stores';
 
 // ✅ selector — re-renders only when theme changes
-const theme    = useAppStore((s) => s.theme);
+const theme = useAppStore((s) => s.theme);
 const setTheme = useAppStore((s) => s.setTheme);
 
 // ❌ whole store — re-renders on any change
@@ -69,7 +69,7 @@ const store = useAppStore();
 ## Cookie Storage Adapter (src/stores/middleware/cookie-storage.ts)
 
 ```ts
-export function createCookieStorage<T>(options?: CookieStorageOptions): PersistStorage<T>
+export function createCookieStorage<T>(options?: CookieStorageOptions): PersistStorage<T>;
 ```
 
 Cookie key format: `<prefix>_<storeName>` — default prefix `zst` → e.g. `zst_app`.
@@ -78,13 +78,13 @@ Cookie key format: `<prefix>_<storeName>` — default prefix `zst` → e.g. `zst
 
 ```ts
 interface CookieStorageOptions {
-  prefix?:   string;                          // default 'zst'
-  path?:     string;                          // default '/'
-  domain?:   string;
-  maxAge?:   number;                          // seconds
-  expires?:  Date;
-  secure?:   boolean;                         // auto-enabled in production
-  sameSite?: 'Strict' | 'Lax' | 'None';     // default 'Lax'
+  prefix?: string; // default 'zst'
+  path?: string; // default '/'
+  domain?: string;
+  maxAge?: number; // seconds
+  expires?: Date;
+  secure?: boolean; // auto-enabled in production
+  sameSite?: 'Strict' | 'Lax' | 'None'; // default 'Lax'
 }
 ```
 
@@ -105,6 +105,7 @@ parseCookieHeader(header: string): Record<string, string>   // Edge/middleware u
 ```
 
 Server-side cookie access (Server Components, Server Actions, middleware):
+
 ```ts
 import { cookies } from 'next/headers';
 

@@ -6,12 +6,12 @@
 
 ## Component Layers
 
-| Layer | Path | Constraints |
-|---|---|---|
-| `ui/` | [src/components/ui/](../../../src/components/ui/) | No domain logic, no i18n, no stores |
-| `shared/` | [src/components/shared/](../../../src/components/shared/) | May use i18n hooks, no domain data-fetch |
+| Layer     | Path                                                      | Constraints                                    |
+| --------- | --------------------------------------------------------- | ---------------------------------------------- |
+| `ui/`     | [src/components/ui/](../../../src/components/ui/)         | No domain logic, no i18n, no stores            |
+| `shared/` | [src/components/shared/](../../../src/components/shared/) | May use i18n hooks, no domain data-fetch       |
 | `layout/` | [src/components/layout/](../../../src/components/layout/) | Page scaffolding — Header, Footer, PageWrapper |
-| feature | `src/app/[locale]/<feature>/` | Co-located with page, domain-specific |
+| feature   | `src/app/[locale]/<feature>/`                             | Co-located with page, domain-specific          |
 
 ---
 
@@ -114,6 +114,7 @@ Button.displayName = 'Button';
 ```
 
 **CVA rules:**
+
 - `cn()` always last — lets callers override with `className`
 - `forwardRef` on all interactive elements (button, input, anchor)
 - `displayName` always set — required for Sentry `reactComponentAnnotation` + React DevTools

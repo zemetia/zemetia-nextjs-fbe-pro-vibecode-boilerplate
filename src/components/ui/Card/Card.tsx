@@ -10,7 +10,7 @@ export function Card({ noPadding = false, className, children, ...props }: CardP
   return (
     <div
       className={cn(
-        'rounded-lg border border-border bg-card text-card-foreground',
+        'border-border bg-card text-card-foreground rounded-lg border',
         !noPadding && 'p-6',
         className,
       )}
@@ -32,7 +32,10 @@ export function CardHeader({ className, children, ...props }: HTMLAttributes<HTM
 export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn('text-base font-semibold leading-none tracking-tight text-foreground', className)}
+      className={cn(
+        'text-foreground text-base leading-none font-semibold tracking-tight',
+        className,
+      )}
       {...props}
     >
       {children}
@@ -46,7 +49,7 @@ export function CardDescription({
   ...props
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn('text-sm text-foreground-muted leading-relaxed', className)} {...props}>
+    <p className={cn('text-foreground-muted text-sm leading-relaxed', className)} {...props}>
       {children}
     </p>
   );

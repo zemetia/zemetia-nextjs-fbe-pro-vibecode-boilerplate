@@ -29,24 +29,24 @@ Request pipeline:
 
 ### ApiError classification (src/services/types.ts)
 
-| Method | Condition |
-|---|---|
-| `isNotFound()` | `status === 404` |
-| `isUnauthorized()` | `status === 401` |
-| `isForbidden()` | `status === 403` |
-| `isServerError()` | `status >= 500` |
+| Method             | Condition                                      |
+| ------------------ | ---------------------------------------------- |
+| `isNotFound()`     | `status === 404`                               |
+| `isUnauthorized()` | `status === 401`                               |
+| `isForbidden()`    | `status === 403`                               |
+| `isServerError()`  | `status >= 500`                                |
 | `isNetworkError()` | `status === 0` (fetch threw, no HTTP response) |
 
 ### RequestConfig options
 
 ```ts
 interface RequestConfig {
-  headers?:         Record<string, string>;
-  cache?:           RequestCache;          // 'no-store' | 'force-cache' | etc.
-  revalidate?:      number | false;        // Next.js ISR seconds
-  tags?:            string[];              // Next.js cache tags
-  signal?:          AbortSignal;           // combined with internal timeout
-  timeout?:         number;               // per-request override ms, 0 = disabled
+  headers?: Record<string, string>;
+  cache?: RequestCache; // 'no-store' | 'force-cache' | etc.
+  revalidate?: number | false; // Next.js ISR seconds
+  tags?: string[]; // Next.js cache tags
+  signal?: AbortSignal; // combined with internal timeout
+  timeout?: number; // per-request override ms, 0 = disabled
   withCredentials?: boolean;
 }
 ```
@@ -113,9 +113,9 @@ src/providers/PostHogProvider.tsx
 ```ts
 import posthog from 'posthog-js';
 
-posthog.identify(user.id, { email, name });       // after login
-posthog.capture('event_name', { prop: value });   // custom events
-posthog.reset();                                   // on logout
+posthog.identify(user.id, { email, name }); // after login
+posthog.capture('event_name', { prop: value }); // custom events
+posthog.reset(); // on logout
 ```
 
 **No-op condition:** `NEXT_PUBLIC_POSTHOG_KEY` undefined → `posthog.init` not called.

@@ -8,14 +8,14 @@ Config: [tsconfig.json](../../../tsconfig.json)
 
 ## Strict Flags
 
-| Flag | Effect |
-|---|---|
-| `"strict": true` | All strict checks enabled |
-| `"noUncheckedIndexedAccess": true` | `array[n]` returns `T \| undefined` |
-| `"noUnusedLocals": true` | Dead variables = compile error |
-| `"noUnusedParameters": true` | Dead params = compile error |
-| `"noImplicitReturns": true` | All code paths must return |
-| `"noFallthroughCasesInSwitch": true` | Switch fallthrough = error |
+| Flag                                 | Effect                              |
+| ------------------------------------ | ----------------------------------- |
+| `"strict": true`                     | All strict checks enabled           |
+| `"noUncheckedIndexedAccess": true`   | `array[n]` returns `T \| undefined` |
+| `"noUnusedLocals": true`             | Dead variables = compile error      |
+| `"noUnusedParameters": true`         | Dead params = compile error         |
+| `"noImplicitReturns": true`          | All code paths must return          |
+| `"noFallthroughCasesInSwitch": true` | Switch fallthrough = error          |
 
 ---
 
@@ -38,9 +38,12 @@ if (items[0]) console.log(items[0].name);
 import { assertNever } from '@/lib/utils';
 
 switch (variant) {
-  case 'success': return '...';
-  case 'error':   return '...';
-  default: return assertNever(variant);  // compile error if a case is missing
+  case 'success':
+    return '...';
+  case 'error':
+    return '...';
+  default:
+    return assertNever(variant); // compile error if a case is missing
 }
 ```
 
@@ -63,8 +66,12 @@ import { ButtonProps, Button } from './Button';
 
 ```ts
 function handle(err: unknown): void {
-  if (err instanceof ApiError) { /* ... */ }
-  if (err instanceof Error)    { /* ... */ }
+  if (err instanceof ApiError) {
+    /* ... */
+  }
+  if (err instanceof Error) {
+    /* ... */
+  }
 }
 ```
 
@@ -74,10 +81,10 @@ function handle(err: unknown): void {
 
 ```ts
 // ✅
-process.env['NEXT_PUBLIC_API_URL']
+process.env['NEXT_PUBLIC_API_URL'];
 
 // ❌
-process.env.NEXT_PUBLIC_API_URL
+process.env.NEXT_PUBLIC_API_URL;
 ```
 
 ---

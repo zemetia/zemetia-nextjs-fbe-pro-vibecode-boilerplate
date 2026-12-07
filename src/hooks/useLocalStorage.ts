@@ -24,12 +24,9 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, SetValue<T
     }
   }, [key, storedValue]);
 
-  const setValue: SetValue<T> = useCallback(
-    (value) => {
-      setStoredValue((prev) => (typeof value === 'function' ? (value as (p: T) => T)(prev) : value));
-    },
-    [],
-  );
+  const setValue: SetValue<T> = useCallback((value) => {
+    setStoredValue((prev) => (typeof value === 'function' ? (value as (p: T) => T)(prev) : value));
+  }, []);
 
   const removeValue = useCallback(() => {
     try {

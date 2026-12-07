@@ -77,6 +77,7 @@ describe('Button', () => {
 ```
 
 **Test rules:**
+
 - `getByRole` first — tests accessibility semantics
 - `userEvent` over `fireEvent` — real interaction simulation
 - Test behavior, not className
@@ -117,14 +118,14 @@ Do not rename or move generated shadcn files — CLI regenerates in-place on upd
 
 ## Accessibility Checklist
 
-| Requirement | Implementation |
-|---|---|
-| Keyboard reachable | Semantic HTML or `tabIndex` |
-| Visible focus ring | `focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2` |
-| Correct ARIA role | Semantic element or explicit `role` |
-| Disabled propagation | `aria-disabled` + `disabled` attribute |
-| Loading state | `aria-busy="true"` on button |
-| Icon-only label | `aria-label` when no visible text |
+| Requirement          | Implementation                                                             |
+| -------------------- | -------------------------------------------------------------------------- |
+| Keyboard reachable   | Semantic HTML or `tabIndex`                                                |
+| Visible focus ring   | `focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2` |
+| Correct ARIA role    | Semantic element or explicit `role`                                        |
+| Disabled propagation | `aria-disabled` + `disabled` attribute                                     |
+| Loading state        | `aria-busy="true"` on button                                               |
+| Icon-only label      | `aria-label` when no visible text                                          |
 
 ---
 

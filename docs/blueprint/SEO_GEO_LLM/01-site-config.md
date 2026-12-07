@@ -13,18 +13,21 @@ This is the **company brain** — the single file that an AI agent must read and
 ## Purpose of Each Section
 
 ### Core identity
+
 ```ts
 name: 'My Product',
 tagline: 'One sentence that nails the value proposition.',
 description: 'Two-sentence pitch: what, for whom, and how it differs.',
 url: process.env['NEXT_PUBLIC_APP_URL'] ?? 'https://example.com',
 ```
+
 - `name` → Organization schema, OG `site_name`, LLMs.txt heading
 - `tagline` → LLMs.txt blockquote, og:title fallback
 - `description` → fallback meta description for every page
 - `url` → canonical base, sitemap, structured data
 
 ### Company details
+
 ```ts
 company: {
   legalName, foundedYear, industry,
@@ -36,9 +39,11 @@ company: {
   socialLinks,      // used in Organization schema sameAs array
 }
 ```
+
 These fields drive the Organization JSON-LD schema and the LLMs.txt "About" sections. **Write them as a marketing strategist**: specific numbers, concrete outcomes, no vague adjectives.
 
 ### SEO settings
+
 ```ts
 seo: {
   titleTemplate: '%s | My Product',   // Next.js title template
@@ -49,6 +54,7 @@ seo: {
 ```
 
 ### Pages registry
+
 ```ts
 pages: {
   home: {
@@ -78,12 +84,13 @@ pages: {
 
 ## Writing Good Descriptions
 
-| Bad | Good |
-|---|---|
-| "About page for My Product" | "Learn how My Product cuts Next.js setup from weeks to hours — our story, team, and open-source commitments." |
-| "Home" | "My Product is a production-ready Next.js 16 template. Ship features from day one with TypeScript, Tailwind v4, next-intl, and full SEO / GEO support." |
+| Bad                         | Good                                                                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "About page for My Product" | "Learn how My Product cuts Next.js setup from weeks to hours — our story, team, and open-source commitments."                                           |
+| "Home"                      | "My Product is a production-ready Next.js 16 template. Ship features from day one with TypeScript, Tailwind v4, next-intl, and full SEO / GEO support." |
 
 Rules:
+
 - Include the primary keyword in the first 11 words
 - State a concrete benefit (time saved, problem solved, outcome gained)
 - 140–160 characters for Google; first 120 chars matter most for AI snippets

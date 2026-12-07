@@ -11,13 +11,18 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
-interface CartItem { id: string; quantity: number; }
+interface CartItem {
+  id: string;
+  quantity: number;
+}
 
-interface CartState   { items: CartItem[]; }
+interface CartState {
+  items: CartItem[];
+}
 interface CartActions {
-  addItem:    (item: CartItem) => void;
+  addItem: (item: CartItem) => void;
   removeItem: (id: string) => void;
-  clear:      () => void;
+  clear: () => void;
 }
 
 const INITIAL_STATE: CartState = { items: [] };
@@ -27,24 +32,25 @@ export const useCartStore = create<CartState & CartActions>()(
     persist(
       (set) => ({
         ...INITIAL_STATE,
-        addItem:    (item) => set((s) => ({ items: [...s.items, item] }), false, 'cart/addItem'),
-        removeItem: (id)   => set((s) => ({ items: s.items.filter((i) => i.id !== id) }), false, 'cart/removeItem'),
-        clear:      ()     => set(INITIAL_STATE, false, 'cart/clear'),
+        addItem: (item) => set((s) => ({ items: [...s.items, item] }), false, 'cart/addItem'),
+        removeItem: (id) =>
+          set((s) => ({ items: s.items.filter((i) => i.id !== id) }), false, 'cart/removeItem'),
+        clear: () => set(INITIAL_STATE, false, 'cart/clear'),
       }),
-      { name: 'cart' },             // localStorage key: 'cart' (default)
+      { name: 'cart' }, // localStorage key: 'cart' (default)
       // use createCookieStorage() if SSR-readable persistence is needed
     ),
-    { name: 'CartStore' },          // DevTools label
+    { name: 'CartStore' }, // DevTools label
   ),
 );
 ```
 
-| Convention | Pattern |
-|---|---|
-| Store file | `<domain>.store.ts` |
-| Export name | `use<Domain>Store` |
+| Convention            | Pattern                   |
+| --------------------- | ------------------------- |
+| Store file            | `<domain>.store.ts`       |
+| Export name           | `use<Domain>Store`        |
 | DevTools action names | `'<domain>/<actionName>'` |
-| Reset anchor | `INITIAL_STATE` constant |
+| Reset anchor          | `INITIAL_STATE` constant  |
 
 Export from [src/stores/index.ts](../../../src/stores/index.ts).
 
@@ -88,8 +94,9 @@ const theme = store.theme;
 ```
 
 Derived state inside selector:
+
 ```ts
-const hasItems   = useCartStore((s) => s.items.length > 0);
+const hasItems = useCartStore((s) => s.items.length > 0);
 const totalCount = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
 ```
 

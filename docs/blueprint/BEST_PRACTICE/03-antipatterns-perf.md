@@ -7,6 +7,7 @@
 ## Anti-Patterns
 
 ### next/navigation direct import
+
 ```ts
 // ❌ breaks locale context
 import { useRouter } from 'next/navigation';
@@ -15,6 +16,7 @@ import { useRouter } from '@/i18n/navigation';
 ```
 
 ### Hard-coded colors
+
 ```tsx
 // ❌
 <div className="bg-blue-500 text-white">
@@ -23,13 +25,22 @@ import { useRouter } from '@/i18n/navigation';
 ```
 
 ### Multiple Toaster mounts
+
 ```tsx
 // ❌ already mounted in layout.tsx
-export default function Page() { return <><Toaster /><PageContent /></>; }
+export default function Page() {
+  return (
+    <>
+      <Toaster />
+      <PageContent />
+    </>
+  );
+}
 // ✅ one mount only in src/app/[locale]/layout.tsx
 ```
 
 ### Client fetch when server fetch is possible
+
 ```tsx
 // ❌
 'use client';
@@ -45,35 +56,52 @@ export default async function ProductList() {
 ```
 
 ### Generic error handling (loses ApiError context)
+
 ```ts
 // ❌
-try { await apiClient.post('/user', data); }
-catch { toast.error('Something went wrong'); }
+try {
+  await apiClient.post('/user', data);
+} catch {
+  toast.error('Something went wrong');
+}
 
 // ✅
 import { ApiError } from '@/services';
 import { captureError } from '@/lib/sentry';
-try { await apiClient.post('/user', data); }
-catch (err) {
+try {
+  await apiClient.post('/user', data);
+} catch (err) {
   if (err instanceof ApiError) {
-    if (err.isUnauthorized()) { redirect('/login'); return; }
-    if (err.isNetworkError()) { toast.error('No internet connection'); return; }
-    if (err.isServerError()) { captureError(err); toast.error('Server error.'); return; }
+    if (err.isUnauthorized()) {
+      redirect('/login');
+      return;
+    }
+    if (err.isNetworkError()) {
+      toast.error('No internet connection');
+      return;
+    }
+    if (err.isServerError()) {
+      captureError(err);
+      toast.error('Server error.');
+      return;
+    }
     toast.error(err.message);
   }
 }
 ```
 
 ### Logic in barrel files
+
 ```ts
 // ❌
-export const BUTTON_SIZES = ['sm', 'md', 'lg'];  // belongs in Button.tsx
+export const BUTTON_SIZES = ['sm', 'md', 'lg']; // belongs in Button.tsx
 // ✅
 export { Button } from './Button';
 export type { ButtonProps } from './Button';
 ```
 
 ### Inline design token values
+
 ```tsx
 // ❌
 <div style={{ backgroundColor: 'oklch(0.623 0.214 259.8)' }}>
@@ -87,12 +115,12 @@ export type { ButtonProps } from './Button';
 
 ## Zod Validation Placement
 
-| Context | Rule |
-|---|---|
-| Client form | `schema.safeParse(formValues)` before submit |
-| Server Action | validate `FormData` at top of action |
+| Context           | Rule                                          |
+| ----------------- | --------------------------------------------- |
+| Client form       | `schema.safeParse(formValues)` before submit  |
+| Server Action     | validate `FormData` at top of action          |
 | API route handler | validate `await req.json()` before processing |
-| Service layer | never — services trust typed input |
+| Service layer     | never — services trust typed input            |
 
 ```ts
 // ✅ Server Action pattern
@@ -115,14 +143,14 @@ export async function loginAction(formData: FormData) {
 
 ## Performance Checklist
 
-| Item | How |
-|---|---|
-| Server Components for data-fetch paths | No `useEffect` + `fetch` |
-| `generateStaticParams` on locale layouts | Already in `src/app/[locale]/layout.tsx` |
-| Image formats | `image/avif` + `image/webp` in `next.config.ts` |
-| Custom fonts via next/font | Never `<link>` to Google Fonts |
-| `'use client'` at leaf nodes | Push boundary as deep as possible |
-| Suspense around `useSearchParams` | Required — see `src/providers/PostHogProvider.tsx` |
+| Item                                     | How                                                |
+| ---------------------------------------- | -------------------------------------------------- |
+| Server Components for data-fetch paths   | No `useEffect` + `fetch`                           |
+| `generateStaticParams` on locale layouts | Already in `src/app/[locale]/layout.tsx`           |
+| Image formats                            | `image/avif` + `image/webp` in `next.config.ts`    |
+| Custom fonts via next/font               | Never `<link>` to Google Fonts                     |
+| `'use client'` at leaf nodes             | Push boundary as deep as possible                  |
+| Suspense around `useSearchParams`        | Required — see `src/providers/PostHogProvider.tsx` |
 
 ---
 

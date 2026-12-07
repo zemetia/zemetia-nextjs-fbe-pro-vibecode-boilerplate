@@ -21,12 +21,12 @@ src/lib/validations/index.ts
 
 ### Validation placement rules
 
-| Context | Rule |
-|---|---|
-| Client form | `schema.safeParse(formValues)` before submit |
-| Server Action | validate `FormData` at top of action |
-| API route | validate `await req.json()` before processing |
-| Service layer | never — services trust typed input |
+| Context       | Rule                                          |
+| ------------- | --------------------------------------------- |
+| Client form   | `schema.safeParse(formValues)` before submit  |
+| Server Action | validate `FormData` at top of action          |
+| API route     | validate `await req.json()` before processing |
+| Service layer | never — services trust typed input            |
 
 ---
 
@@ -59,14 +59,14 @@ Token mapping → [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md).
 
 ## Build Pipeline
 
-| Command | What it runs |
-|---|---|
-| `npm run dev` | `next dev --turbopack` |
-| `npm run build` | `next build` → `withSentryConfig` wraps webpack |
-| `npm run lint` | `eslint src --max-warnings 0` |
-| `npm run type-check` | `tsc --noEmit` |
-| `npm run test:run` | `vitest run` |
-| `npm run storybook` | `storybook dev -p 6006` |
+| Command              | What it runs                                    |
+| -------------------- | ----------------------------------------------- |
+| `npm run dev`        | `next dev --turbopack`                          |
+| `npm run build`      | `next build` → `withSentryConfig` wraps webpack |
+| `npm run lint`       | `eslint src --max-warnings 0`                   |
+| `npm run type-check` | `tsc --noEmit`                                  |
+| `npm run test:run`   | `vitest run`                                    |
+| `npm run storybook`  | `storybook dev -p 6006`                         |
 
 All four checks (`lint`, `type-check`, `test:run`, `build`) must pass before merge.
 

@@ -88,6 +88,7 @@ For sites with long-form content (blog, docs), create a second endpoint at `/llm
 ## Validation
 
 After deploying, verify:
+
 ```
 curl https://your-domain.com/llms.txt
 curl https://your-domain.com/sitemap.xml

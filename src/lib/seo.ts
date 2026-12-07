@@ -24,13 +24,10 @@ export interface BuildMetadataOptions {
 }
 
 /** Build hreflang alternate map for all supported locales. */
-function buildAlternates(
-  path: string,
-): Record<string, string> {
+function buildAlternates(path: string): Record<string, string> {
   const alts: Record<string, string> = {};
   for (const locale of routing.locales) {
-    const prefix =
-      locale === routing.defaultLocale ? '' : `/${locale}`;
+    const prefix = locale === routing.defaultLocale ? '' : `/${locale}`;
     alts[locale] = `${siteConfig.url}${prefix}${path === '/' ? '' : path}`;
   }
   alts['x-default'] = `${siteConfig.url}${path === '/' ? '' : path}`;
@@ -61,8 +58,7 @@ export function buildMetadata({
   const resolvedDescription = description ?? siteConfig.description;
   const resolvedOgImage = ogImage ?? siteConfig.ogImage;
 
-  const localePrefix =
-    locale === routing.defaultLocale ? '' : `/${locale}`;
+  const localePrefix = locale === routing.defaultLocale ? '' : `/${locale}`;
   const canonicalPath = path === '/' ? '' : path;
   const canonicalUrl = `${siteConfig.url}${localePrefix}${canonicalPath}`;
 

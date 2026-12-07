@@ -24,9 +24,7 @@ export interface CookieStorageOptions extends CookieOptions {
  * )
  * ```
  */
-export function createCookieStorage<T>(
-  options: CookieStorageOptions = {},
-): PersistStorage<T> {
+export function createCookieStorage<T>(options: CookieStorageOptions = {}): PersistStorage<T> {
   const { prefix = 'zst', ...cookieOptions } = options;
 
   const resolved: CookieOptions = {

@@ -44,10 +44,18 @@ export const AllVariants: Story = {
 export const WithDots: Story = {
   render: () => (
     <div className="flex flex-wrap gap-2">
-      <Badge variant="success" dot>Online</Badge>
-      <Badge variant="destructive" dot>Offline</Badge>
-      <Badge variant="warning" dot>Degraded</Badge>
-      <Badge variant="secondary" dot>Unknown</Badge>
+      <Badge variant="success" dot>
+        Online
+      </Badge>
+      <Badge variant="destructive" dot>
+        Offline
+      </Badge>
+      <Badge variant="warning" dot>
+        Degraded
+      </Badge>
+      <Badge variant="secondary" dot>
+        Unknown
+      </Badge>
     </div>
   ),
 };

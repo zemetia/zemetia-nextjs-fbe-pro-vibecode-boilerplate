@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -20,8 +20,8 @@ export default withSentryConfig(baseConfig, {
   // Suppress non-error output unless in CI
   silent: !process.env['CI'],
   widenClientFileUpload: true,
+  reactComponentAnnotation: { enabled: true },
   webpack: {
-    reactComponentAnnotation: { enabled: true },
     treeshake: { removeDebugLogging: true },
   },
   // Proxy Sentry requests through Next.js to avoid ad-blockers

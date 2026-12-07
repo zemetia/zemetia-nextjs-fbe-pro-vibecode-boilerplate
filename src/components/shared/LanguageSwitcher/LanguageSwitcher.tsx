@@ -28,7 +28,10 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
     <div
       role="group"
       aria-label="Language switcher"
-      className={cn('flex items-center rounded-md border border-border bg-surface p-0.5', className)}
+      className={cn(
+        'border-border bg-surface flex items-center rounded-md border p-0.5',
+        className,
+      )}
     >
       {routing.locales.map((loc) => (
         <button

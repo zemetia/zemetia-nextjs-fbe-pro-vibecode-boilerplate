@@ -13,8 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   for (const page of Object.values(siteConfig.pages)) {
     for (const locale of routing.locales) {
-      const prefix =
-        locale === routing.defaultLocale ? '' : `/${locale}`;
+      const prefix = locale === routing.defaultLocale ? '' : `/${locale}`;
       const pathSegment = page.path === '/' ? '' : page.path;
       const url = `${siteConfig.url}${prefix}${pathSegment}`;
 
