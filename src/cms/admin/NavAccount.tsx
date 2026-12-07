@@ -2,7 +2,11 @@
 
 import { useAuth, useConfig } from '@payloadcms/ui';
 
-type AdminUser = { name?: string | null; email?: string; roles?: string[] | null };
+type AdminUser = {
+  name?: string | null;
+  email?: string;
+  role?: { name?: string | null; slug?: string | null } | number | null;
+};
 
 const initialsOf = (source: string) =>
   source
@@ -12,10 +16,12 @@ const initialsOf = (source: string) =>
     .map((w) => w[0]?.toUpperCase())
     .join('');
 
-const formatRoleLabel = (roles: string[] | null | undefined): string => {
-  const first = roles?.[0];
-  if (!first) return 'Member';
-  return first
+const formatRoleLabel = (role: AdminUser['role']): string => {
+  if (!role || typeof role === 'number') return 'Member';
+  if (role.name?.trim()) return role.name.trim();
+  const slug = role.slug?.trim();
+  if (!slug) return 'Member';
+  return slug
     .split(/[-_]+/)
     .filter(Boolean)
     .map((part) => `${part[0]?.toUpperCase() ?? ''}${part.slice(1)}`)
@@ -38,7 +44,7 @@ export function NavAccount() {
   } = useConfig();
 
   const name = user?.name?.trim() || user?.email?.split('@')[0] || 'Account';
-  const role = formatRoleLabel(user?.roles);
+  const role = formatRoleLabel(user?.role);
 
   return (
     <div className="za-account">

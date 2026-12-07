@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { anyone, isAuthenticated } from '../cms/access';
+import { anyone, payloadAccess, payloadAdminHidden } from '../cms/access';
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -10,12 +10,13 @@ export const Media: CollectionConfig = {
     group: 'Library',
     defaultColumns: ['filename', 'alt', 'filesize', 'updatedAt'],
     description: 'Images and assets used across pages. Set a focal point so crops look right.',
+    hidden: payloadAdminHidden('media'),
   },
   access: {
     read: anyone,
-    create: isAuthenticated,
-    update: isAuthenticated,
-    delete: isAuthenticated,
+    create: payloadAccess('media', 'create'),
+    update: payloadAccess('media', 'edit', 'createdBy'),
+    delete: payloadAccess('media', 'delete', 'createdBy'),
   },
   upload: {
     staticDir: 'media',
@@ -40,5 +41,16 @@ export const Media: CollectionConfig = {
       admin: { description: 'Describe the image for screen readers and search engines.' },
     },
     { name: 'caption', type: 'text', localized: true },
+    {
+      name: 'createdBy',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { position: 'sidebar', readOnly: true },
+      hooks: {
+        beforeChange: [
+          ({ req, operation, value }) => (operation === 'create' && req.user ? req.user.id : value),
+        ],
+      },
+    },
   ],
 };

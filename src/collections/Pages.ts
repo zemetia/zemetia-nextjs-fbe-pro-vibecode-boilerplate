@@ -1,6 +1,10 @@
 import type { CollectionConfig } from 'payload';
 
-import { isAuthenticated, publishedOrAuthenticated } from '../cms/access';
+import {
+  payloadAccess,
+  payloadAdminHidden,
+  publishedOrPagesView,
+} from '../cms/access';
 import { pageBlocks } from '../cms/blocks';
 import { seoTab } from '../cms/fields/seo';
 import { slugField } from '../cms/fields/slug';
@@ -16,6 +20,7 @@ export const Pages: CollectionConfig = {
     listSearchableFields: ['title', 'slug'],
     description:
       'Every public page on the site. Build pages from blocks, preview live, then publish.',
+    hidden: payloadAdminHidden('pages'),
     livePreview: {
       url: ({ data, locale }) =>
         previewUrl(pagePath(data?.['slug'] as string), locale?.code ?? 'en'),
@@ -23,10 +28,10 @@ export const Pages: CollectionConfig = {
     preview: (data, { locale }) => previewUrl(pagePath(data?.['slug'] as string), locale ?? 'en'),
   },
   access: {
-    read: publishedOrAuthenticated,
-    create: isAuthenticated,
-    update: isAuthenticated,
-    delete: isAuthenticated,
+    read: publishedOrPagesView,
+    create: payloadAccess('pages', 'create'),
+    update: payloadAccess('pages', 'edit', 'createdBy'),
+    delete: payloadAccess('pages', 'delete', 'createdBy'),
   },
   versions: {
     drafts: { autosave: { interval: 400 } },
@@ -60,6 +65,17 @@ export const Pages: CollectionConfig = {
         beforeChange: [
           ({ siblingData, value }) =>
             siblingData['_status'] === 'published' && !value ? new Date() : value,
+        ],
+      },
+    },
+    {
+      name: 'createdBy',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { position: 'sidebar', readOnly: true },
+      hooks: {
+        beforeChange: [
+          ({ req, operation, value }) => (operation === 'create' && req.user ? req.user.id : value),
         ],
       },
     },

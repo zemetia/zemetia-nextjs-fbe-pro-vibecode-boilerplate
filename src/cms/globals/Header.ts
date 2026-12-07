@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
-import { isAdmin } from '../access';
+import { anyone, payloadAccess, payloadAdminHidden } from '../access';
 import { link } from '../fields/link';
 
 export const Header: GlobalConfig = {
@@ -9,8 +9,9 @@ export const Header: GlobalConfig = {
   admin: {
     group: 'Site',
     description: 'Primary navigation items and optional header call-to-action button.',
+    hidden: payloadAdminHidden('header'),
   },
-  access: { read: () => true, update: isAdmin },
+  access: { read: anyone, update: payloadAccess('header', 'edit') },
   fields: [
     {
       name: 'navItems',

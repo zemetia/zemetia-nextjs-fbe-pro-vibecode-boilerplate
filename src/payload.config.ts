@@ -15,8 +15,10 @@ import { SiteSettings } from './cms/globals/SiteSettings';
 import { pagePath } from './cms/preview';
 import { payloadSecret } from './cms/secret';
 import { seedEndpoint } from './cms/seed';
+import { AuditLogs } from './collections/AuditLogs';
 import { Media } from './collections/Media';
 import { Pages } from './collections/Pages';
+import { Roles } from './collections/Roles';
 import { Users } from './collections/Users';
 import { appUrl } from './config/app-url';
 import { migrations } from './migrations';
@@ -142,7 +144,7 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Pages, Media, Users],
+  collections: [Pages, Media, Users, Roles, AuditLogs],
   globals: [SiteSettings, Header, Footer],
   endpoints: [seedEndpoint],
   localization: {

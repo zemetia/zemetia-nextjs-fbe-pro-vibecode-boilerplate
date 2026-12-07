@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
-import { isAdmin } from '../access';
+import { anyone, payloadAccess, payloadAdminHidden } from '../access';
 import { link } from '../fields/link';
 
 export const SiteSettings: GlobalConfig = {
@@ -9,8 +9,9 @@ export const SiteSettings: GlobalConfig = {
   admin: {
     group: 'Site',
     description: 'Brand identity, contact details, social links, and announcement bar.',
+    hidden: payloadAdminHidden('site-settings'),
   },
-  access: { read: () => true, update: isAdmin },
+  access: { read: anyone, update: payloadAccess('site-settings', 'edit') },
   fields: [
     {
       type: 'tabs',

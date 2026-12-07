@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
-import { isAdmin } from '../access';
+import { anyone, payloadAccess, payloadAdminHidden } from '../access';
 import { link } from '../fields/link';
 
 export const Footer: GlobalConfig = {
@@ -9,8 +9,9 @@ export const Footer: GlobalConfig = {
   admin: {
     group: 'Site',
     description: 'Footer summary, link columns, copyright text, and social links toggle.',
+    hidden: payloadAdminHidden('footer'),
   },
-  access: { read: () => true, update: isAdmin },
+  access: { read: anyone, update: payloadAccess('footer', 'edit') },
   fields: [
     { name: 'blurb', type: 'textarea', localized: true },
     {

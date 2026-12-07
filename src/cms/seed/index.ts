@@ -1,6 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { Endpoint, Payload, PayloadRequest } from 'payload';
 
+import { resolveActorFromRequest } from '../../lib/authz/actor';
+import { ensureDefaultRoles } from '../../lib/authz/invariants';
+import { canAccess } from '../../lib/authz/resolve';
+
 export async function seed(payload: Payload, req: PayloadRequest) {
   // Pin the locale on every call: the Local API writes `locale` back onto the shared `req`.
   const base = {
@@ -9,6 +13,9 @@ export async function seed(payload: Payload, req: PayloadRequest) {
     overrideAccess: true,
     context: { disableRevalidate: true },
   } as const;
+
+  // ─── Roles ───────────────────────────────────────────────────────────────
+  const superAdminRoleId = await ensureDefaultRoles(payload, req);
 
   // ─── Users ───────────────────────────────────────────────────────────────
   const { SEED_ADMIN_EMAIL: email, SEED_ADMIN_PASSWORD: password } = process.env;
@@ -21,20 +28,27 @@ export async function seed(payload: Payload, req: PayloadRequest) {
         name: process.env['SEED_ADMIN_NAME'] || 'Admin',
         email,
         password,
-        roles: ['admin'],
+        role: superAdminRoleId,
+        status: 'active',
+        tokenVersion: 1,
       },
     });
   }
 
-  // Ensure any roleless user created prior to RBAC gets admin access so nobody is locked out.
+  // Ensure any roleless user created prior to RBAC gets super-admin access so nobody is locked out.
   const roleless = await payload.find({
     ...base,
     collection: 'users',
-    where: { roles: { exists: false } },
+    where: { role: { exists: false } },
     limit: 100,
   });
   for (const u of roleless.docs) {
-    await payload.update({ ...base, collection: 'users', id: u.id, data: { roles: ['admin'] } });
+    await payload.update({
+      ...base,
+      collection: 'users',
+      id: u.id,
+      data: { role: superAdminRoleId, status: 'active' },
+    });
   }
 
   // ─── Pages ───────────────────────────────────────────────────────────────
@@ -191,13 +205,10 @@ export async function seed(payload: Payload, req: PayloadRequest) {
   });
 }
 
-function isAuthenticatedAdmin(req: PayloadRequest): boolean {
-  return Boolean(
-    req.user &&
-    'roles' in req.user &&
-    Array.isArray(req.user.roles) &&
-    req.user.roles.includes('admin'),
-  );
+async function isAuthenticatedAdmin(req: PayloadRequest): Promise<boolean> {
+  const actor = await resolveActorFromRequest(req);
+  if (!actor) return false;
+  return Boolean(actor.role?.isSuperAdmin || canAccess(actor, 'pages', 'create'));
 }
 
 // `POST /api/seed` authenticates with SEED_SECRET (or an authenticated admin session).
@@ -214,7 +225,7 @@ export const seedEndpoint: Endpoint = {
   path: '/seed',
   method: 'post',
   handler: async (req) => {
-    if (!isAuthenticatedAdmin(req) && !hasSeedSecret(req)) {
+    if (!(await isAuthenticatedAdmin(req)) && !hasSeedSecret(req)) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
