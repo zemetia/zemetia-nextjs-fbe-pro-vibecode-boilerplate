@@ -1,10 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import {
-  payloadAccess,
-  payloadAdminHidden,
-  publishedOrPagesView,
-} from '../cms/access';
+import { payloadAccess, payloadAdminHidden, publishedOrPagesView } from '../cms/access';
 import { pageBlocks } from '../cms/blocks';
 import { seoTab } from '../cms/fields/seo';
 import { slugField } from '../cms/fields/slug';

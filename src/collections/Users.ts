@@ -1,10 +1,6 @@
 import { APIError, type CollectionConfig, type Where } from 'payload';
 
-import {
-  payloadAccess,
-  payloadAdminHidden,
-  payloadFieldAccess,
-} from '../cms/access';
+import { payloadAccess, payloadAdminHidden, payloadFieldAccess } from '../cms/access';
 import { resolveActorFromRequest } from '../lib/authz/actor';
 import { ensureDefaultRoles, hasOtherActiveSuperAdmin } from '../lib/authz/invariants';
 import { scopeWhere } from '../lib/authz/resolve';
@@ -103,11 +99,9 @@ export const Users: CollectionConfig = {
             tokenVersion?: number;
           };
           const prevRoleId = extractRoleId(orig.role);
-          const nextRoleId =
-            data['role'] !== undefined ? extractRoleId(data['role']) : prevRoleId;
+          const nextRoleId = data['role'] !== undefined ? extractRoleId(data['role']) : prevRoleId;
           const prevStatus = orig.status ?? 'active';
-          const nextStatus =
-            typeof data['status'] === 'string' ? data['status'] : prevStatus;
+          const nextStatus = typeof data['status'] === 'string' ? data['status'] : prevStatus;
 
           const roleChanged = nextRoleId !== prevRoleId;
           const statusChanged = nextStatus !== prevStatus;

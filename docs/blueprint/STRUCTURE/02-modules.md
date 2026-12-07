@@ -4,26 +4,29 @@
 
 ---
 
-## prisma/schema/
+## src/cms/ & src/collections/
 
-| Path                                                              | Models                                    | Notes                                                              |
-| ----------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------ |
-| [`prisma/schema/base.prisma`](../../../prisma/schema/base.prisma) | `generator client`, `datasource db`       | No `url` in datasource — Prisma 7 reads it from `prisma.config.ts` |
-| [`prisma/schema/user.prisma`](../../../prisma/schema/user.prisma) | `User`, `UserRole`                        | Owns the user identity + role                                      |
-| [`prisma/schema/auth.prisma`](../../../prisma/schema/auth.prisma) | `Account`, `Session`, `VerificationToken` | Auth.js adapter models                                             |
-
-New domain models get their own file: `prisma/schema/<domain>.prisma`.
+| Path                                          | Contents                                                                            | Notes                                            |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [src/collections/](../../../src/collections/) | `Pages`, `Media`, `Users`, `Roles`, `AuditLogs`                                     | Payload collections with RBAC access + ownership |
+| [src/cms/access/](../../../src/cms/access/)   | `payloadAccess`, `payloadAdminHidden`, `publishedOrPagesView`                       | Payload RBAC adapters                            |
+| [src/cms/admin/](../../../src/cms/admin/)     | `Dashboard`, `NavBrand`, `NavAccessLinks`, `views/`, `fields/`                      | OKLCH Admin Studio UI & views                    |
+| [src/cms/blocks/](../../../src/cms/blocks/)   | `Hero`, `Content`, `MediaContent`, `CallToAction`, `Faq`, `Gallery`, `Testimonials` | Generic reusable blocks                          |
+| [src/cms/globals/](../../../src/cms/globals/) | `SiteSettings`, `Header`, `Footer`                                                  | Site-wide CMS globals                            |
+| [src/cms/seed/](../../../src/cms/seed/)       | `seed`, `seedEndpoint`                                                              | Default 4 roles + starter Home page + globals    |
 
 ---
 
 ## src/proxy/
 
-| Path                                                                      | Export                 | Purpose                                                                                         |
-| ------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| [`src/proxy/rate-limit.ts`](../../../src/proxy/rate-limit.ts)             | `applyRateLimit`       | `next-limitr` sliding window rate limiter for `/api/*`; returns `Promise<429 response \| null>` |
-| [`src/proxy/security-headers.ts`](../../../src/proxy/security-headers.ts) | `applySecurityHeaders` | Attaches security headers to every `NextResponse`                                               |
+| Path                                                                      | Export                 | Purpose                                                           |
+| ------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------- |
+| [`src/proxy/client-ip.ts`](../../../src/proxy/client-ip.ts)               | `clientIp`             | Extracts client IP from trusted proxy headers                     |
+| [`src/proxy/cms-session.ts`](../../../src/proxy/cms-session.ts)           | `verifyCmsSession`     | Edge-safe WebCrypto HS256 check on `payload-token`                |
+| [`src/proxy/rate-limit.ts`](../../../src/proxy/rate-limit.ts)             | `applyRateLimit`       | Tiered rate limiter for `/api/*`; exempts `GET /api/media/file/*` |
+| [`src/proxy/security-headers.ts`](../../../src/proxy/security-headers.ts) | `applySecurityHeaders` | Attaches security headers to every `NextResponse`                 |
 
-No barrel — these are consumed only by `proxy.ts`.
+No barrel — these are consumed by `src/middleware.ts` (and `clientIp` by admin API routes).
 
 ---
 
@@ -54,11 +57,11 @@ toast.error('msg');      // direct sonner fn — outside components
 
 ## src/i18n/
 
-| Path                                                      | Purpose                                                              |
-| --------------------------------------------------------- | -------------------------------------------------------------------- |
-| [src/i18n/routing.ts](../../../src/i18n/routing.ts)       | `defineRouting` — locales `['en','id']`, `localePrefix: 'as-needed'` |
-| [src/i18n/navigation.ts](../../../src/i18n/navigation.ts) | `Link`, `redirect`, `usePathname`, `useRouter`, `getPathname`        |
-| [src/i18n/request.ts](../../../src/i18n/request.ts)       | `getRequestConfig` — loads message JSON per locale per RSC render    |
+| Path                                                      | Purpose                                                           |
+| --------------------------------------------------------- | ----------------------------------------------------------------- |
+| [src/i18n/routing.ts](../../../src/i18n/routing.ts)       | `defineRouting` — locales `['en','id']`, `localePrefix: 'always'` |
+| [src/i18n/navigation.ts](../../../src/i18n/navigation.ts) | `Link`, `redirect`, `usePathname`, `useRouter`, `getPathname`     |
+| [src/i18n/request.ts](../../../src/i18n/request.ts)       | `getRequestConfig` — loads message JSON per locale per RSC render |
 
 ---
 
@@ -72,19 +75,19 @@ toast.error('msg');      // direct sonner fn — outside components
 
 ## src/lib/
 
-| Path                                                                    | Export                                                                                                     | Signature                                                                                 |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [src/lib/cn.ts](../../../src/lib/cn.ts)                                 | `cn`                                                                                                       | `cn(...inputs: ClassValue[]): string` — `twMerge(clsx(...))`                              |
-| [src/lib/prisma.ts](../../../src/lib/prisma.ts)                         | `prisma`                                                                                                   | `PrismaClient` singleton — one per process                                                |
-| [src/lib/auth.ts](../../../src/lib/auth.ts)                             | `getSession`, `requireAuth`, `requireRole`                                                                 | Server-side session helpers — use in Server Components + Route Handlers                   |
-| [src/lib/cookies.ts](../../../src/lib/cookies.ts)                       | `getCookie` / `setCookie` / `deleteCookie` / `getAllCookies` / `parseCookieHeader`                         | Cookie helpers                                                                            |
-| [src/lib/sentry.ts](../../../src/lib/sentry.ts)                         | `captureError` / `captureMessage`                                                                          | Sentry wrappers                                                                           |
-| [src/lib/seo.ts](../../../src/lib/seo.ts)                               | `buildMetadata`                                                                                            | Builds full `Metadata` object for every public page → [SEO_GEO_LLM.md](../SEO_GEO_LLM.md) |
-| [src/lib/structured-data.ts](../../../src/lib/structured-data.ts)       | `organizationSchema`, `webPageSchema`, `faqSchema`, `breadcrumbSchema`, `articleSchema`, `serializeSchema` | JSON-LD schema builders + serializer → [SEO_GEO_LLM.md](../SEO_GEO_LLM.md)                |
-| [src/lib/utils.ts](../../../src/lib/utils.ts)                           | `formatDate` / `truncate` / `slugify` / `assertNever`                                                      | General utilities                                                                         |
-| [src/lib/validations/common.ts](../../../src/lib/validations/common.ts) | `emailSchema`, `passwordSchema`, `nameSchema`, `urlSchema`, `uuidSchema`, `paginationSchema`               | Zod primitives                                                                            |
-| [src/lib/validations/auth.ts](../../../src/lib/validations/auth.ts)     | `loginSchema`, `registerSchema`, `changePasswordSchema` + input types                                      | Auth-specific Zod schemas                                                                 |
-| [src/lib/validations/index.ts](../../../src/lib/validations/index.ts)   | barrel                                                                                                     | re-exports `common.ts` + `auth.ts`                                                        |
+| Path                                                                    | Export                                                                                                     | Signature                                                                                           |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [src/lib/cn.ts](../../../src/lib/cn.ts)                                 | `cn`                                                                                                       | `cn(...inputs: ClassValue[]): string` — `twMerge(clsx(...))`                                        |
+| [src/lib/authz/](../../../src/lib/authz/)                               | `RESOURCES`, `resolvePermission`, `canAccess`, `guardPage`, `withApiAuthz`                                 | Edge-safe RBAC registry/resolver + 3-layer server guards → [06-rbac.md](../ARCHITECTURE/06-rbac.md) |
+| [src/lib/safe-path.ts](../../../src/lib/safe-path.ts)                   | `isSafePath`                                                                                               | Guards redirect paths against open-redirect payloads                                                |
+| [src/lib/cookies.ts](../../../src/lib/cookies.ts)                       | `getCookie` / `setCookie` / `deleteCookie` / `getAllCookies` / `parseCookieHeader`                         | Cookie helpers                                                                                      |
+| [src/lib/sentry.ts](../../../src/lib/sentry.ts)                         | `captureError` / `captureMessage`                                                                          | Sentry wrappers                                                                                     |
+| [src/lib/seo.ts](../../../src/lib/seo.ts)                               | `buildMetadata`                                                                                            | Builds full `Metadata` object for every public page → [SEO_GEO_LLM.md](../SEO_GEO_LLM.md)           |
+| [src/lib/structured-data.ts](../../../src/lib/structured-data.ts)       | `organizationSchema`, `webPageSchema`, `faqSchema`, `breadcrumbSchema`, `articleSchema`, `serializeSchema` | JSON-LD schema builders + serializer → [SEO_GEO_LLM.md](../SEO_GEO_LLM.md)                          |
+| [src/lib/utils.ts](../../../src/lib/utils.ts)                           | `formatDate` / `truncate` / `slugify` / `assertNever`                                                      | General utilities                                                                                   |
+| [src/lib/validations/common.ts](../../../src/lib/validations/common.ts) | `emailSchema`, `passwordSchema`, `nameSchema`, `urlSchema`, `uuidSchema`, `paginationSchema`               | Zod primitives                                                                                      |
+| [src/lib/validations/auth.ts](../../../src/lib/validations/auth.ts)     | `loginSchema`, `registerSchema`, `changePasswordSchema` + input types                                      | Auth-specific Zod schemas                                                                           |
+| [src/lib/validations/index.ts](../../../src/lib/validations/index.ts)   | barrel                                                                                                     | re-exports `common.ts` + `auth.ts`                                                                  |
 
 ---
 

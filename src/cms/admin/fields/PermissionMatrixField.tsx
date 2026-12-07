@@ -16,8 +16,7 @@ export function PermissionMatrixField({ field, path }: JSONFieldClientProps) {
   const actor = actorFromSessionUser(user);
 
   const isSuperAdminRole = Boolean(initialData?.['isSuperAdmin']);
-  const isSelfRole =
-    typeof id === 'number' && !actor?.role?.isSuperAdmin && actor?.role?.id === id;
+  const isSelfRole = typeof id === 'number' && !actor?.role?.isSuperAdmin && actor?.role?.id === id;
   const locked = Boolean(disabled) || isSuperAdminRole || isSelfRole;
   const lockReason = isSuperAdminRole
     ? 'Super Admin role permissions are locked'
@@ -31,7 +30,11 @@ export function PermissionMatrixField({ field, path }: JSONFieldClientProps) {
 
   return (
     <div className="za-field-matrix">
-      <FieldLabel label={field?.label ?? 'Permissions'} path={path} required={Boolean(field?.required)} />
+      <FieldLabel
+        label={field?.label ?? 'Permissions'}
+        path={path}
+        required={Boolean(field?.required)}
+      />
       <PermissionMatrixEditor
         value={matrix}
         actor={actor}

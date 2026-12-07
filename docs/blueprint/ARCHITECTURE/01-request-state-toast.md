@@ -10,12 +10,11 @@
 Browser Request
     │
     ▼
-proxy.ts  (Next.js 16 — replaces middleware.ts)
-    ├── applyRateLimit     → 429 if /api/* exceeds 60 req/min per IP
-    ├── /api/* routes      → applySecurityHeaders → Route Handler
+src/middleware.ts  (export function middleware)
+    ├── applyRateLimit     → 429 if /api/* exceeds tier limit (exempts GET /api/media/file/*)
+    ├── /admin, /api, /preview, /monitoring → applySecurityHeaders (bypass intl redirect)
     └── page routes        → intlMiddleware (next-intl) → applySecurityHeaders
-            next-intl: reads Accept-Language, sets locale cookie,
-                       redirects /path → /id/path
+            next-intl: localePrefix: 'always' → /en/... or /id/...
     │
     ▼
 src/app/[locale]/layout.tsx  ← RSC
@@ -61,10 +60,10 @@ src/i18n/routing.ts
     defineRouting({
       locales: ['en', 'id'],
       defaultLocale: 'en',
-      localePrefix: 'as-needed'   // /about (en), /id/about (id)
+      localePrefix: 'always'      // /en/about (en), /id/about (id)
     })
         │
-        ├── proxy.ts
+        ├── src/middleware.ts
         │       createMiddleware(routing) + rate limit + security headers
         │       matcher: excludes _next/*, static assets (includes /api)
         │

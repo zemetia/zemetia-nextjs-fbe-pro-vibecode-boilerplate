@@ -52,12 +52,12 @@ describe('authz resolver & registry', () => {
 
   it('fails closed when actor is null, inactive, or missing role', () => {
     expect(resolvePermission(null, 'pages', 'view')).toBe('none');
-    expect(resolvePermission(makeActor('super-admin', { status: 'suspended' }), 'pages', 'view')).toBe(
-      'none',
-    );
-    expect(resolvePermission(makeActor('super-admin', { status: 'invited' }), 'pages', 'view')).toBe(
-      'none',
-    );
+    expect(
+      resolvePermission(makeActor('super-admin', { status: 'suspended' }), 'pages', 'view'),
+    ).toBe('none');
+    expect(
+      resolvePermission(makeActor('super-admin', { status: 'invited' }), 'pages', 'view'),
+    ).toBe('none');
     expect(resolvePermission(makeActor('editor', { role: null }), 'pages', 'view')).toBe('none');
     expect(resolvePermission(makeActor('super-admin'), 'unknown-resource', 'view')).toBe('none');
   });
@@ -111,16 +111,20 @@ describe('authz resolver & registry', () => {
     const auditDef = getResource('audit-logs');
     const usersDef = getResource('users');
 
-    expect(normalizeMatrixCell({ view: 'none', create: true, edit: 'all', delete: 'own' }, pagesDef)).toEqual(
-      EMPTY_CELL,
-    );
-    expect(normalizeMatrixCell({ view: 'all', create: true, edit: 'all', delete: 'all' }, auditDef)).toEqual({
+    expect(
+      normalizeMatrixCell({ view: 'none', create: true, edit: 'all', delete: 'own' }, pagesDef),
+    ).toEqual(EMPTY_CELL);
+    expect(
+      normalizeMatrixCell({ view: 'all', create: true, edit: 'all', delete: 'all' }, auditDef),
+    ).toEqual({
       view: 'all',
       create: false,
       edit: 'none',
       delete: 'none',
     });
-    expect(normalizeMatrixCell({ view: 'own', create: true, edit: 'own', delete: 'none' }, usersDef)).toEqual({
+    expect(
+      normalizeMatrixCell({ view: 'own', create: true, edit: 'own', delete: 'none' }, usersDef),
+    ).toEqual({
       view: 'all',
       create: true,
       edit: 'all',

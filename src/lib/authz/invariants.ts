@@ -6,10 +6,7 @@ import { DEFAULT_ROLE_TEMPLATES } from './resources';
  * Ensures the 4 built-in system roles (`super-admin`, `admin`, `editor`, `viewer`) exist in D1.
  * Returns the `super-admin` role document ID so first-user registration never creates an orphan.
  */
-export async function ensureDefaultRoles(
-  payload: Payload,
-  req?: PayloadRequest,
-): Promise<number> {
+export async function ensureDefaultRoles(payload: Payload, req?: PayloadRequest): Promise<number> {
   const existing = await payload.find({
     collection: 'roles',
     depth: 0,

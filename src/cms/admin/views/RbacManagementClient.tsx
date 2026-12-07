@@ -63,9 +63,7 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
   const isSelfRole = Boolean(
     selected && !actor.role?.isSuperAdmin && actor.role?.id === selected.id,
   );
-  const isLocked = Boolean(
-    !selected || !canEdit || selected.isSuperAdmin || isSelfRole,
-  );
+  const isLocked = Boolean(!selected || !canEdit || selected.isSuperAdmin || isSelfRole);
   const lockReason = !selected
     ? undefined
     : selected.isSuperAdmin
@@ -78,9 +76,9 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
 
   const isDirty = Boolean(
     selected &&
-      (draftName !== selected.name ||
-        draftDescription !== selected.description ||
-        JSON.stringify(draftMatrix) !== JSON.stringify(selected.permissions)),
+    (draftName !== selected.name ||
+      draftDescription !== selected.description ||
+      JSON.stringify(draftMatrix) !== JSON.stringify(selected.permissions)),
   );
 
   const handleSave = async () => {

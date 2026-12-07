@@ -260,7 +260,8 @@ export const DEFAULT_ROLE_TEMPLATES: readonly RoleTemplateDef[] = [
   {
     slug: 'admin',
     name: 'Admin',
-    description: 'Manages content, site settings, and team members without modifying role policies.',
+    description:
+      'Manages content, site settings, and team members without modifying role policies.',
     isSystem: true,
     isSuperAdmin: false,
     permissions: ADMIN_MATRIX,

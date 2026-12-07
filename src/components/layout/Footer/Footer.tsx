@@ -37,8 +37,7 @@ function FooterLink({ link }: { link: LinkVO }) {
 export function Footer({ className, navigation, settings }: FooterProps) {
   const year = new Date().getFullYear();
   const hasCmsContent = Boolean(
-    navigation &&
-      (navigation.columns.length > 0 || navigation.blurb || navigation.copyright),
+    navigation && (navigation.columns.length > 0 || navigation.blurb || navigation.copyright),
   );
 
   if (!hasCmsContent) {
@@ -81,7 +80,9 @@ export function Footer({ className, navigation, settings }: FooterProps) {
             <Link href="/" className="text-foreground text-base font-bold tracking-tight">
               {siteName}
             </Link>
-            {blurb && <p className="text-foreground-muted max-w-sm text-sm leading-relaxed">{blurb}</p>}
+            {blurb && (
+              <p className="text-foreground-muted max-w-sm text-sm leading-relaxed">{blurb}</p>
+            )}
             {settings?.contactEmail && (
               <p className="text-foreground-subtle text-sm">
                 <a href={`mailto:${settings.contactEmail}`} className="hover:text-foreground">

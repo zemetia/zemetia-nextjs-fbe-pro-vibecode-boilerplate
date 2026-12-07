@@ -38,8 +38,7 @@ export async function UserManagementView(props: AdminViewServerProps) {
         : {};
     const normalized = normalizePermissionMatrix(rawPerms);
     const assignable = Boolean(
-      actor.role?.isSuperAdmin ||
-        (!r.isSuperAdmin && isPermissionSubset(normalized, actor)),
+      actor.role?.isSuperAdmin || (!r.isSuperAdmin && isPermissionSubset(normalized, actor)),
     );
     return {
       id: r.id,
@@ -52,11 +51,7 @@ export async function UserManagementView(props: AdminViewServerProps) {
 
   return (
     <AdminPageTemplate viewProps={props}>
-      <UserManagementClient
-        actor={actor}
-        initialData={initialUsers}
-        roles={roleOptions}
-      />
+      <UserManagementClient actor={actor} initialData={initialUsers} roles={roleOptions} />
     </AdminPageTemplate>
   );
 }

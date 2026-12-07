@@ -14,8 +14,9 @@
 | [public/](../../../public/)                                 | dir  | Static assets                                                                                                                  |
 | [.env.example](../../../.env.example)                       | file | Env var template → copy to `.env.local`                                                                                        |
 | [components.json](../../../components.json)                 | file | shadcn/ui CLI config → [COMPONENTS.md](../COMPONENTS.md)                                                                       |
-| [proxy.ts](../../../proxy.ts)                               | file | Request intercept: rate limit + security headers + next-intl routing → [ARCHITECTURE/04-proxy.md](../ARCHITECTURE/04-proxy.md) |
-| [prisma.config.ts](../../../prisma.config.ts)               | file | Prisma 7 config — schema path + datasource URL for CLI → [DATABASE.md](../DATABASE.md)                                         |
+| [src/middleware.ts](../../../src/middleware.ts)             | file | Request intercept: rate limit + security headers + next-intl routing → [ARCHITECTURE/04-proxy.md](../ARCHITECTURE/04-proxy.md) |
+| [cloudflare.config.ts](../../../cloudflare.config.ts)       | file | Cloudflare Workers bindings (D1, R2, ASSETS, IMAGES, response-store) → [DATABASE.md](../DATABASE.md)                           |
+| [vite.config.ts](../../../vite.config.ts)                   | file | `vinext` + `@cloudflare/vite-plugin` + `stubNativeSharp`                                                                       |
 | [next.config.ts](../../../next.config.ts)                   | file | Next.js config + `withSentryConfig` wrapper                                                                                    |
 | [sentry.client.config.ts](../../../sentry.client.config.ts) | file | Sentry browser init                                                                                                            |
 | [sentry.server.config.ts](../../../sentry.server.config.ts) | file | Sentry Node.js init                                                                                                            |
@@ -30,36 +31,42 @@
 
 ## src/
 
-| Path                                                      | Type | Purpose                                                     |
-| --------------------------------------------------------- | ---- | ----------------------------------------------------------- |
-| [src/app/](../../../src/app/)                             | dir  | App Router pages + API routes                               |
-| [src/components/](../../../src/components/)               | dir  | All React components → [COMPONENTS.md](../COMPONENTS.md)    |
-| [src/hooks/](../../../src/hooks/)                         | dir  | Client-side hooks                                           |
-| [src/i18n/](../../../src/i18n/)                           | dir  | next-intl config → [I18N.md](../I18N.md)                    |
-| [src/instrumentation.ts](../../../src/instrumentation.ts) | file | Next.js instrumentation — Sentry server/edge init           |
-| [src/auth.ts](../../../src/auth.ts)                       | file | NextAuth config — `handlers`, `auth`, `signIn`, `signOut`   |
-| [src/lib/](../../../src/lib/)                             | dir  | Framework-agnostic utilities                                |
-| [src/providers/](../../../src/providers/)                 | dir  | React context providers                                     |
-| [src/services/](../../../src/services/)                   | dir  | ApiClient + domain services → [SERVICES.md](../SERVICES.md) |
-| [src/stores/](../../../src/stores/)                       | dir  | Zustand global state → [STATE.md](../STATE.md)              |
-| [src/types/](../../../src/types/)                         | dir  | Shared TypeScript types                                     |
+| Path                                                      | Type | Purpose                                                               |
+| --------------------------------------------------------- | ---- | --------------------------------------------------------------------- |
+| [src/app/](../../../src/app/)                             | dir  | App Router pages + API routes                                         |
+| [src/components/](../../../src/components/)               | dir  | All React components → [COMPONENTS.md](../COMPONENTS.md)              |
+| [src/hooks/](../../../src/hooks/)                         | dir  | Client-side hooks                                                     |
+| [src/i18n/](../../../src/i18n/)                           | dir  | next-intl config → [I18N.md](../I18N.md)                              |
+| [src/instrumentation.ts](../../../src/instrumentation.ts) | file | Next.js instrumentation — Sentry server/edge init                     |
+| [src/cms/](../../../src/cms/)                             | dir  | Payload admin UI, blocks, fields, globals, access, seed               |
+| [src/collections/](../../../src/collections/)             | dir  | Payload collections (`Pages`, `Media`, `Users`, `Roles`, `AuditLogs`) |
+| [src/migrations/](../../../src/migrations/)               | dir  | Committed D1 SQLite migrations → [DATABASE.md](../DATABASE.md)        |
+| [src/payload.config.ts](../../../src/payload.config.ts)   | file | Payload CMS + D1/R2 + Miniflare local config                          |
+| [src/lib/](../../../src/lib/)                             | dir  | Framework-agnostic utilities                                          |
+| [src/providers/](../../../src/providers/)                 | dir  | React context providers                                               |
+| [src/services/](../../../src/services/)                   | dir  | ApiClient + domain services → [SERVICES.md](../SERVICES.md)           |
+| [src/stores/](../../../src/stores/)                       | dir  | Zustand global state → [STATE.md](../STATE.md)                        |
+| [src/types/](../../../src/types/)                         | dir  | Shared TypeScript types                                               |
 
 ---
 
 ## src/app/
 
-| Path                                                                                            | Type | Purpose                                                                         |
-| ----------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------- |
-| [src/app/globals.css](../../../src/app/globals.css)                                             | file | Tailwind v4 `@theme {}` tokens + base → [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) |
-| [src/app/layout.tsx](../../../src/app/layout.tsx)                                               | file | Root layout — minimal HTML shell only                                           |
-| [src/app/[locale]/layout.tsx](../../../src/app/%5Blocale%5D/layout.tsx)                         | file | Locale layout: fonts, providers, `<Toaster />`, PostHog                         |
-| [src/app/[locale]/page.tsx](../../../src/app/%5Blocale%5D/page.tsx)                             | file | Home page (Server Component)                                                    |
-| [src/app/[locale]/about/page.tsx](../../../src/app/%5Blocale%5D/about/page.tsx)                 | file | About page (Server Component)                                                   |
-| [src/app/api/health/route.ts](../../../src/app/api/health/route.ts)                             | file | Health check endpoint — Edge runtime                                            |
-| [src/app/api/auth/[...nextauth]/route.ts](../../../src/app/api/auth/%5B...nextauth%5D/route.ts) | file | NextAuth HTTP handler — do not edit, just re-exports `handlers`                 |
-| [src/app/sitemap.ts](../../../src/app/sitemap.ts)                                               | file | Auto-generated `/sitemap.xml` — driven by `siteConfig.pages`                    |
-| [src/app/robots.ts](../../../src/app/robots.ts)                                                 | file | Auto-generated `/robots.txt`                                                    |
-| [src/app/llms.txt/route.ts](../../../src/app/llms.txt/route.ts)                                 | file | `/llms.txt` — LLM guidance file, generated from `siteConfig`                    |
+| Path                                                                            | Type | Purpose                                                                         |
+| ------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------- |
+| [src/app/globals.css](../../../src/app/globals.css)                             | file | Tailwind v4 `@theme {}` tokens + base → [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) |
+| [src/app/layout.tsx](../../../src/app/layout.tsx)                               | file | Root layout — minimal HTML shell only                                           |
+| [src/app/[locale]/layout.tsx](../../../src/app/%5Blocale%5D/layout.tsx)         | file | Locale layout: fonts, providers, `<Toaster />`, PostHog                         |
+| [src/app/[locale]/page.tsx](../../../src/app/%5Blocale%5D/page.tsx)             | file | Home page (Server Component)                                                    |
+| [src/app/[locale]/about/page.tsx](../../../src/app/%5Blocale%5D/about/page.tsx) | file | About page (Server Component)                                                   |
+| [src/app/(payload)/](<../../../src/app/(payload)/>)                             | dir  | Payload Admin Studio (`custom.css`, `importMap.js`) + REST/GraphQL API          |
+| [src/app/api/health/route.ts](../../../src/app/api/health/route.ts)             | file | Health check endpoint — Edge runtime                                            |
+| [src/app/api/admin/](../../../src/app/api/admin/)                               | dir  | RBAC-protected admin API routes (`/users`, `/roles`, `/audit-logs`)             |
+| [src/app/api/auth/me/route.ts](../../../src/app/api/auth/me/route.ts)           | file | Live `AuthzActor` + resource summary endpoint                                   |
+| [src/app/preview/](../../../src/app/preview/)                                   | dir  | Draft preview enable (`/preview`) & exit (`/preview/exit`)                      |
+| [src/app/sitemap.ts](../../../src/app/sitemap.ts)                               | file | Auto-generated `/sitemap.xml` — driven by `siteConfig.pages`                    |
+| [src/app/robots.ts](../../../src/app/robots.ts)                                 | file | Auto-generated `/robots.txt`                                                    |
+| [src/app/llms.txt/route.ts](../../../src/app/llms.txt/route.ts)                 | file | `/llms.txt` — LLM guidance file, generated from `siteConfig`                    |
 
 ### Provider tree in src/app/[locale]/layout.tsx
 

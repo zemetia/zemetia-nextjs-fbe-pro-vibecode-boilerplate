@@ -8,12 +8,7 @@ import type { z } from 'zod';
 
 import { resolveActorByUserId } from './actor';
 import { hasOtherActiveSuperAdmin } from './invariants';
-import {
-  canAccess,
-  getLandingPath,
-  isPermissionSubset,
-  resolvePermission,
-} from './resolve';
+import { canAccess, getLandingPath, isPermissionSubset, resolvePermission } from './resolve';
 import type { AuthzAction, AuthzActor, AuthzRole, PermissionMatrix, ScopeMode } from './types';
 
 export class AuthzError extends Error {
@@ -115,8 +110,7 @@ export interface ApiAuthzContext {
 }
 
 export type AuthorizeApiResult =
-  | ({ ok: true } & ApiAuthzContext)
-  | { ok: false; response: NextResponse };
+  ({ ok: true } & ApiAuthzContext) | { ok: false; response: NextResponse };
 
 export async function authorizeApi(
   resource: string,
@@ -210,8 +204,7 @@ export function assertRecordAccess(
   const scope = requireServiceAccess(actor, resource, action);
   if (scope === 'all') return;
 
-  const resolvedOwnerId =
-    typeof ownerId === 'object' && ownerId !== null ? ownerId.id : ownerId;
+  const resolvedOwnerId = typeof ownerId === 'object' && ownerId !== null ? ownerId.id : ownerId;
   if (typeof resolvedOwnerId !== 'number' || resolvedOwnerId !== actor?.id) {
     throw new ForbiddenError('Record is outside your ownership scope');
   }

@@ -98,7 +98,10 @@ export function applyCellTransition(
 
   if (writeRequested) {
     const wantsAll =
-      !def?.supportsOwnScope || patch.create === true || patch.edit === 'all' || patch.delete === 'all';
+      !def?.supportsOwnScope ||
+      patch.create === true ||
+      patch.edit === 'all' ||
+      patch.delete === 'all';
     next.view = wantsAll ? 'all' : 'own';
   }
 

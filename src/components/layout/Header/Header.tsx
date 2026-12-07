@@ -67,7 +67,10 @@ export function Header({ className, navigation, settings }: HeaderProps) {
         )}
       >
         <div className="container-page flex h-16 items-center justify-between gap-4">
-          <Link href="/" className="text-foreground flex items-center gap-2 font-bold tracking-tight">
+          <Link
+            href="/"
+            className="text-foreground flex items-center gap-2 font-bold tracking-tight"
+          >
             {settings?.logo ? (
               <span className="relative size-7 overflow-hidden rounded-md">
                 <CmsImage image={settings.logo} sizes="28px" />
@@ -86,9 +89,7 @@ export function Header({ className, navigation, settings }: HeaderProps) {
           <nav aria-label="Main navigation" className="hidden items-center gap-6 md:flex">
             {navItems.length > 0 ? (
               navItems.map((item, i) => {
-                const target = item.newTab
-                  ? { target: '_blank', rel: 'noopener noreferrer' }
-                  : {};
+                const target = item.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {};
                 const content = (
                   <>
                     <span>{item.label}</span>
@@ -100,11 +101,21 @@ export function Header({ className, navigation, settings }: HeaderProps) {
                   </>
                 );
                 return isLocalizedSitePath(item.href) ? (
-                  <Link key={`${item.href}-${i}`} href={item.href} className={navLinkClass} {...target}>
+                  <Link
+                    key={`${item.href}-${i}`}
+                    href={item.href}
+                    className={navLinkClass}
+                    {...target}
+                  >
                     {content}
                   </Link>
                 ) : (
-                  <a key={`${item.href}-${i}`} href={item.href} className={navLinkClass} {...target}>
+                  <a
+                    key={`${item.href}-${i}`}
+                    href={item.href}
+                    className={navLinkClass}
+                    {...target}
+                  >
                     {content}
                   </a>
                 );

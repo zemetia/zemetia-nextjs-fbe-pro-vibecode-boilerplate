@@ -45,8 +45,7 @@ export function NavAccessLinks() {
   return (
     <NavGroup label="Access Control">
       {visible.map((item) => {
-        const isActive =
-          pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
           <Link key={item.id} id={item.id} href={item.href} className="nav__link" prefetch={false}>
             {isActive && <div className="nav__link-indicator" />}

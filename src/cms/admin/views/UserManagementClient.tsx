@@ -30,11 +30,7 @@ const formatDate = (iso: string | null): string => {
     : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-export function UserManagementClient({
-  actor,
-  initialData,
-  roles,
-}: UserManagementClientProps) {
+export function UserManagementClient({ actor, initialData, roles }: UserManagementClientProps) {
   const [data, setData] = useState<UserListVO>(initialData);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -140,7 +136,11 @@ export function UserManagementClient({
     setFormName('');
     setFormEmail('');
     setFormPassword('');
-    setFormRoleId(roles.find((r) => r.assignable && r.slug === 'editor')?.id ?? roles.find((r) => r.assignable)?.id ?? 0);
+    setFormRoleId(
+      roles.find((r) => r.assignable && r.slug === 'editor')?.id ??
+        roles.find((r) => r.assignable)?.id ??
+        0,
+    );
     setFormStatus('active');
     setNotice(null);
   };
@@ -597,9 +597,7 @@ export function UserManagementClient({
               <button
                 type="button"
                 className="za-btn za-btn--danger"
-                disabled={
-                  deleteConfirmText !== expectedDeletePhrase || busyId === deletingUser.id
-                }
+                disabled={deleteConfirmText !== expectedDeletePhrase || busyId === deletingUser.id}
                 onClick={() => void confirmDelete()}
               >
                 Delete User

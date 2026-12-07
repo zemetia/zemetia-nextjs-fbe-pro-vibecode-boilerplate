@@ -1,11 +1,7 @@
 import config from '@payload-config';
 import { getPayload, type Payload } from 'payload';
 
-import {
-  assertRecordAccess,
-  NotFoundError,
-  requireServiceAccess,
-} from '@/lib/authz/guards';
+import { assertRecordAccess, NotFoundError, requireServiceAccess } from '@/lib/authz/guards';
 import type { AuthzActor } from '@/lib/authz/types';
 import type { Media } from '@/payload-types';
 

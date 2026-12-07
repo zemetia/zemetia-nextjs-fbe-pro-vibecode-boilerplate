@@ -129,9 +129,7 @@ export async function Dashboard({ payload, user }: Props) {
     ...(canViewUsers
       ? [{ label: 'Users', value: usersCount.totalDocs, href: '/admin/user-management' }]
       : []),
-    ...(canViewRoles
-      ? [{ label: 'Roles', value: rolesCount.totalDocs, href: '/admin/rbac' }]
-      : []),
+    ...(canViewRoles ? [{ label: 'Roles', value: rolesCount.totalDocs, href: '/admin/rbac' }] : []),
   ];
 
   const actions = [

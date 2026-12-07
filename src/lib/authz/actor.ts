@@ -1,12 +1,7 @@
 import type { Payload, PayloadRequest } from 'payload';
 
 import { normalizePermissionMatrix } from './resolve';
-import type {
-  AuthzActor,
-  AuthzRole,
-  ResourcePermissionCell,
-  UserStatus,
-} from './types';
+import type { AuthzActor, AuthzRole, ResourcePermissionCell, UserStatus } from './types';
 
 type RawRoleLike = {
   id: number;
