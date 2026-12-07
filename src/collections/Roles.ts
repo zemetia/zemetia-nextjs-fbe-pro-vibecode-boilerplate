@@ -130,6 +130,9 @@ export const Roles: CollectionConfig = {
       admin: {
         description:
           'Permission matrix keyed by resource slug: { [resource]: { view, create, edit, delete } }.',
+        components: {
+          Field: '/cms/admin/fields/PermissionMatrixField#PermissionMatrixField',
+        },
       },
     },
   ],

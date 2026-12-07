@@ -74,7 +74,7 @@ export const RESOURCES: readonly ResourceDef[] = [
     label: 'Roles & Permissions',
     description: 'Custom roles and per-resource RBAC permission matrices.',
     group: 'Access Control',
-    pages: ['/admin/access-management', '/admin/collections/roles'],
+    pages: ['/admin/rbac', '/admin/access-management', '/admin/collections/roles'],
     apis: ['/api/admin/roles', '/api/roles'],
     services: [
       'roleService.list',
@@ -178,7 +178,7 @@ export const LANDING_ORDER: readonly { resource: string; path: string }[] = [
   { resource: 'pages', path: '/admin/collections/pages' },
   { resource: 'media', path: '/admin/collections/media' },
   { resource: 'users', path: '/admin/user-management' },
-  { resource: 'roles', path: '/admin/access-management' },
+  { resource: 'roles', path: '/admin/rbac' },
   { resource: 'audit-logs', path: '/admin/audit-logs' },
   { resource: 'site-settings', path: '/admin/globals/site-settings' },
   { resource: 'profile', path: '/admin/account' },

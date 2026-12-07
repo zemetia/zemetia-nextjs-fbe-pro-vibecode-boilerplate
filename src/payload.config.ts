@@ -131,8 +131,26 @@ export default buildConfig({
       graphics: { Logo: '/cms/admin/Brand#Logo', Icon: '/cms/admin/Brand#Icon' },
       beforeDashboard: ['/cms/admin/Dashboard#Dashboard'],
       beforeNavLinks: ['/cms/admin/NavBrand#NavBrand'],
+      afterNavLinks: ['/cms/admin/NavAccessLinks#NavAccessLinks'],
       logout: { Button: '/cms/admin/NavAccount#NavAccount' },
       actions: ['/cms/admin/HeaderActions#HeaderActions'],
+      views: {
+        userManagement: {
+          Component: '/cms/admin/views/UserManagementView#UserManagementView',
+          path: '/user-management',
+          meta: { title: 'User Management' },
+        },
+        rbac: {
+          Component: '/cms/admin/views/RbacManagementView#RbacManagementView',
+          path: '/rbac',
+          meta: { title: 'Role & RBAC Matrix' },
+        },
+        auditLogs: {
+          Component: '/cms/admin/views/AuditLogsView#AuditLogsView',
+          path: '/audit-logs',
+          meta: { title: 'Audit Logs' },
+        },
+      },
     },
     avatar: { Component: '/cms/admin/Avatar#Avatar' },
     livePreview: {
