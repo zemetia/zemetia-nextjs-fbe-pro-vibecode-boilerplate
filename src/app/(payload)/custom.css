@@ -56,36 +56,36 @@
   --color-success-900: oklch(0.27 0.056 165);
   --color-success-950: oklch(0.22 0.044 165);
 
-  /* ArchaDev semantic tokens */
-  --za-bg: oklch(0.984 0.003 247.858);
+  /* ArchaDev semantic tokens (exact PayloadCMS.archa document.json OKLCH values) */
+  --za-bg: oklch(0.9842 0.0034 247.8575);
   --za-surface: oklch(1 0 0);
-  --za-surface-muted: oklch(0.968 0.007 247.896);
-  --za-text: oklch(0.208 0.042 265.755);
-  --za-muted: oklch(0.446 0.03 256.802);
+  --za-surface-muted: oklch(0.9683 0.0069 247.8956);
+  --za-text: oklch(0.2077 0.0398 265.7549);
+  --za-muted: oklch(0.4455 0.0374 257.2808);
   --za-icon-muted: oklch(0.554 0.028 257.417);
-  --za-border: oklch(0.929 0.013 255.508);
+  --za-border: oklch(0.9288 0.0126 255.5078);
   --za-border-strong: oklch(0.869 0.02 252.894);
 
-  --za-accent: oklch(0.511 0.262 276.966);
+  --za-accent: oklch(0.5106 0.2301 276.9656);
   --za-accent-hover: oklch(0.457 0.24 277.023);
-  --za-accent-soft: oklch(0.962 0.018 272.314);
+  --za-accent-soft: oklch(0.9619 0.0179 272.3144);
   --za-accent-border: oklch(0.87 0.065 274.039);
   --za-accent-2: oklch(0.585 0.233 277.117);
   --za-accent-3: oklch(0.673 0.182 276.935);
   --za-accent-4: oklch(0.785 0.115 274.713);
 
-  --za-success: oklch(0.596 0.145 163.225);
+  --za-success: oklch(0.596 0.1274 163.2254);
   --za-success-text: oklch(0.508 0.118 165.612);
-  --za-success-soft: oklch(0.979 0.021 166.113);
+  --za-success-soft: oklch(0.9793 0.0207 166.1129);
 
-  --za-warning: oklch(0.666 0.179 58.318);
+  --za-warning: oklch(0.6658 0.1574 58.3183);
   --za-warning-text: oklch(0.555 0.163 48.998);
-  --za-warning-soft: oklch(0.987 0.022 95.277);
+  --za-warning-soft: oklch(0.9869 0.0214 95.2774);
 
-  --za-danger: oklch(0.577 0.245 27.325);
+  --za-danger: oklch(0.5771 0.2152 27.325);
   --za-danger-hover: oklch(0.505 0.213 27.518);
   --za-danger-text: oklch(0.505 0.213 27.518);
-  --za-danger-soft: oklch(0.971 0.013 17.38);
+  --za-danger-soft: oklch(0.9705 0.0129 17.3797);
 
   --za-dark-hero: oklch(0.13 0.028 264);
   --za-dark-hero-border: oklch(0.279 0.041 260.031);
