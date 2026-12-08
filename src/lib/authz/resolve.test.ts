@@ -84,7 +84,8 @@ describe('authz resolver & registry', () => {
 
   it('matches routes longest-prefix-first and computes smart landing paths', () => {
     expect(matchRouteResource('/en/admin/user-management')).toBe('users');
-    expect(matchRouteResource('/admin/collections/roles/12')).toBe('roles');
+    expect(matchRouteResource('/admin/rbac')).toBe('roles');
+    expect(matchRouteResource('/admin/collections/pages/12')).toBe('pages');
     expect(matchRouteResource('/admin')).toBe('dashboard');
 
     const editor = makeActor('editor');

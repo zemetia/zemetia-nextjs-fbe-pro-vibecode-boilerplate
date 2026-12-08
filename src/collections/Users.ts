@@ -1,6 +1,6 @@
 import { APIError, type CollectionConfig, type Where } from 'payload';
 
-import { payloadAccess, payloadAdminHidden, payloadFieldAccess } from '../cms/access';
+import { payloadAccess, payloadFieldAccess } from '../cms/access';
 import { resolveActorFromRequest } from '../lib/authz/actor';
 import { ensureDefaultRoles, hasOtherActiveSuperAdmin } from '../lib/authz/invariants';
 import { scopeWhere } from '../lib/authz/resolve';
@@ -28,7 +28,7 @@ export const Users: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role', 'status', 'updatedAt'],
     description: 'Team accounts governed by dynamic RBAC roles and status lifecycle.',
-    hidden: payloadAdminHidden('users'),
+    hidden: true,
   },
   access: {
     read: async ({ req }) => {

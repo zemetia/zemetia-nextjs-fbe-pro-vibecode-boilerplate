@@ -20,6 +20,12 @@ import { canAccess } from '@/lib/authz/resolve';
 import type { AuthzActor, PermissionMatrix, UserStatus } from '@/lib/authz/types';
 import type { UserListVO, UserVO } from '@/types/value-objects';
 
+import { PaginationBar } from '../components/PaginationBar';
+import { syncUrlPagination } from '../pagination';
+
+const DEFAULT_USERS_LIMIT = 20;
+const USER_PAGE_SIZES = [5, 10, 20, 50] as const;
+
 export interface AssignableRoleOption {
   id: number;
   name: string;
@@ -100,7 +106,8 @@ export function UserManagementClient({
   stats,
 }: UserManagementClientProps) {
   const [data, setData] = useState<UserListVO>(initialData);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialData.page);
+  const [limit, setLimit] = useState(initialData.limit || DEFAULT_USERS_LIMIT);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -134,10 +141,14 @@ export function UserManagementClient({
     nextSearch = search.trim(),
     nextRole = roleFilter,
     nextStatus = statusFilter,
+    nextLimit = limit,
   ) => {
     setLoading(true);
     try {
-      const qs = new URLSearchParams({ page: String(nextPage), limit: '20' });
+      const qs = new URLSearchParams({
+        page: String(nextPage),
+        limit: String(nextLimit),
+      });
       if (nextSearch) qs.set('search', nextSearch);
       if (nextRole) qs.set('roleId', nextRole);
       if (nextStatus) qs.set('status', nextStatus);
@@ -149,8 +160,14 @@ export function UserManagementClient({
         return;
       }
       const next = (await res.json()) as UserListVO;
+      if (next.items.length === 0 && next.totalPages > 0 && next.page > next.totalPages) {
+        await fetchUsers(next.totalPages, nextSearch, nextRole, nextStatus, nextLimit);
+        return;
+      }
       setData(next);
       setPage(next.page);
+      setLimit(next.limit);
+      syncUrlPagination(next.page, next.limit, DEFAULT_USERS_LIMIT);
     } catch {
       setNotice({ kind: 'err', text: 'Network error while loading users' });
     } finally {
@@ -162,7 +179,7 @@ export function UserManagementClient({
     setSearch(value);
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     searchTimerRef.current = setTimeout(() => {
-      void fetchUsers(1, value.trim(), roleFilter, statusFilter);
+      void fetchUsers(1, value.trim(), roleFilter, statusFilter, limit);
     }, 220);
   };
 
@@ -330,16 +347,6 @@ export function UserManagementClient({
   const expectedDeletePhrase = deletingUser ? `delete ${deletingUser.name}` : '';
   const selectedModalRole = roles.find((r) => r.id === formRoleId);
   const selectedModalPerms = describeRoleSummary(selectedModalRole);
-  const totalPages = Math.max(1, data.totalPages);
-  const maxPageWindow = Math.min(5, totalPages);
-  const windowStart = Math.max(
-    1,
-    Math.min(data.page - Math.floor(maxPageWindow / 2), totalPages - maxPageWindow + 1),
-  );
-  const pageNumbers = Array.from({ length: maxPageWindow }, (_, idx) => windowStart + idx);
-  const startItem = data.totalDocs === 0 ? 0 : (data.page - 1) * data.limit + 1;
-  const endItem =
-    data.totalDocs === 0 ? 0 : Math.min(data.totalDocs, startItem + data.items.length - 1);
 
   return (
     <section className="za-view">
@@ -665,42 +672,24 @@ export function UserManagementClient({
           </table>
         </div>
 
-        <div className="za-pagination">
-          <span className="za-muted">
-            {data.totalDocs === 0
-              ? 'Showing 0 users'
-              : `Showing ${startItem}–${endItem} of ${data.totalDocs} users`}
-          </span>
-          <div className="za-page-nums">
-            <button
-              type="button"
-              className="za-page-btn"
-              disabled={!data.hasPrevPage || loading}
-              onClick={() => void fetchUsers(Math.max(1, page - 1))}
-            >
-              Previous
-            </button>
-            {pageNumbers.map((num) => (
-              <button
-                key={num}
-                type="button"
-                className={`za-page-btn ${data.page === num ? 'is-active' : ''}`}
-                disabled={loading}
-                onClick={() => void fetchUsers(num)}
-              >
-                {num}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="za-page-btn"
-              disabled={!data.hasNextPage || loading}
-              onClick={() => void fetchUsers(page + 1)}
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        <PaginationBar
+          page={data.page}
+          limit={limit}
+          totalDocs={data.totalDocs}
+          totalPages={data.totalPages}
+          hasPrevPage={data.hasPrevPage}
+          hasNextPage={data.hasNextPage}
+          itemCount={data.items.length}
+          itemLabel="users"
+          loading={loading}
+          pageSizeOptions={USER_PAGE_SIZES}
+          onPageChange={(nextPage) =>
+            void fetchUsers(nextPage, search.trim(), roleFilter, statusFilter, limit)
+          }
+          onLimitChange={(nextLimit) =>
+            void fetchUsers(1, search.trim(), roleFilter, statusFilter, nextLimit)
+          }
+        />
       </div>
 
       {formMode && (

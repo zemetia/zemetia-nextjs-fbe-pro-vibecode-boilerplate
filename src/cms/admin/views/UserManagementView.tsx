@@ -5,12 +5,15 @@ import { canAccess, isPermissionSubset, normalizePermissionMatrix } from '@/lib/
 import type { PermissionMatrix } from '@/lib/authz/types';
 import { userService } from '@/services/user.service';
 
+import { parseListPaginationParams } from '../pagination';
 import { AdminAccessDenied, AdminPageTemplate } from './AdminShellGuard';
 import {
   UserManagementClient,
   type AssignableRoleOption,
   type UserSummaryStats,
 } from './UserManagementClient';
+
+const DEFAULT_USERS_LIMIT = 20;
 
 export async function UserManagementView(props: AdminViewServerProps) {
   const actor = await getAuthzCaller();
@@ -24,8 +27,11 @@ export async function UserManagementView(props: AdminViewServerProps) {
     );
   }
 
-  const [initialUsers, rolesRes, allUsersRes] = await Promise.all([
-    userService.list(actor, { page: 1, limit: 20 }, payload),
+  const resolvedSearchParams = props.searchParams;
+  const { page, limit } = parseListPaginationParams(resolvedSearchParams, DEFAULT_USERS_LIMIT);
+
+  const [firstPageUsers, rolesRes, allUsersRes] = await Promise.all([
+    userService.list(actor, { page, limit }, payload),
     payload.find({
       collection: 'roles',
       sort: 'id',
@@ -41,6 +47,13 @@ export async function UserManagementView(props: AdminViewServerProps) {
       overrideAccess: true,
     }),
   ]);
+
+  const initialUsers =
+    firstPageUsers.items.length === 0 &&
+    firstPageUsers.totalPages > 0 &&
+    page > firstPageUsers.totalPages
+      ? await userService.list(actor, { page: firstPageUsers.totalPages, limit }, payload)
+      : firstPageUsers;
 
   const roleCounts = new Map<number, number>();
   let activeCount = 0;

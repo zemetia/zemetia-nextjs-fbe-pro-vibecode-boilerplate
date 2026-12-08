@@ -1,19 +1,25 @@
 'use client';
 
 import { Lock, Plus, Search, ShieldCheck, Trash2, Users, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { formatSlug } from '@/cms/fields/slug';
 import { canAccess, normalizePermissionMatrix } from '@/lib/authz/resolve';
 import { RESOURCES } from '@/lib/authz/resources';
 import type { AuthzActor, PermissionMatrix } from '@/lib/authz/types';
-import type { RoleVO } from '@/types/value-objects';
+import type { RoleListVO, RoleVO } from '@/types/value-objects';
 
+import { PaginationBar } from '../components/PaginationBar';
 import { PermissionMatrixEditor } from '../components/PermissionMatrixEditor';
+import { syncUrlPagination } from '../pagination';
+
+const DEFAULT_ROLES_LIMIT = 10;
+const ROLE_PAGE_SIZES = [5, 10, 20, 50] as const;
 
 interface RbacManagementClientProps {
   actor: AuthzActor;
-  initialRoles: RoleVO[];
+  initialData: RoleListVO;
+  initialAllRoles: RoleVO[];
 }
 
 type Notice = { kind: 'ok' | 'err'; text: string } | null;
@@ -35,19 +41,27 @@ function countEnabledPermissions(matrix: PermissionMatrix): { enabled: number; t
   return { enabled, total };
 }
 
-export function RbacManagementClient({ actor, initialRoles }: RbacManagementClientProps) {
-  const [roles, setRoles] = useState<RoleVO[]>(initialRoles);
-  const [selectedId, setSelectedId] = useState<number>(initialRoles[0]?.id ?? 0);
-  const [search, setSearch] = useState('');
-  const selected = useMemo(
-    () => roles.find((r) => r.id === selectedId) ?? roles[0] ?? null,
-    [roles, selectedId],
-  );
+export function RbacManagementClient({
+  actor,
+  initialData,
+  initialAllRoles,
+}: RbacManagementClientProps) {
+  const [data, setData] = useState<RoleListVO>(initialData);
+  const [allRoles, setAllRoles] = useState<RoleVO[]>(initialAllRoles);
+  const [page, setPage] = useState(initialData.page);
+  const [limit, setLimit] = useState(initialData.limit || DEFAULT_ROLES_LIMIT);
+  const [roleSearch, setRoleSearch] = useState('');
+  const [loadingRoles, setLoadingRoles] = useState(false);
+  const roleSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [draftName, setDraftName] = useState(selected?.name ?? '');
-  const [draftDescription, setDraftDescription] = useState(selected?.description ?? '');
+  const initialSelected = initialData.items[0] ?? initialAllRoles[0] ?? null;
+  const [selectedRole, setSelectedRole] = useState<RoleVO | null>(initialSelected);
+  const [search, setSearch] = useState('');
+
+  const [draftName, setDraftName] = useState(initialSelected?.name ?? '');
+  const [draftDescription, setDraftDescription] = useState(initialSelected?.description ?? '');
   const [draftMatrix, setDraftMatrix] = useState<PermissionMatrix>(
-    selected?.permissions ?? normalizePermissionMatrix({}),
+    initialSelected?.permissions ?? normalizePermissionMatrix({}),
   );
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
@@ -63,21 +77,66 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
   const canEdit = canAccess(actor, 'roles', 'edit');
   const canDelete = canAccess(actor, 'roles', 'delete');
 
+  const selected = useMemo(() => {
+    if (!selectedRole) return data.items[0] ?? null;
+    return data.items.find((r) => r.id === selectedRole.id) ?? selectedRole;
+  }, [data.items, selectedRole]);
+
   const selectRole = (role: RoleVO) => {
-    setSelectedId(role.id);
+    setSelectedRole(role);
     setDraftName(role.name);
     setDraftDescription(role.description);
     setDraftMatrix(role.permissions);
     setNotice(null);
   };
 
-  const reloadRoles = async (focusId?: number) => {
-    const res = await fetch('/api/admin/roles', { credentials: 'include' });
-    if (!res.ok) return;
-    const body = (await res.json()) as { items: RoleVO[] };
-    setRoles(body.items);
-    const target = body.items.find((r) => r.id === (focusId ?? selectedId)) ?? body.items[0];
-    if (target) selectRole(target);
+  const fetchRoles = async (
+    nextPage = page,
+    nextLimit = limit,
+    nextSearch = roleSearch.trim(),
+    focusRole?: RoleVO,
+  ) => {
+    setLoadingRoles(true);
+    try {
+      const qs = new URLSearchParams({
+        page: String(nextPage),
+        limit: String(nextLimit),
+      });
+      if (nextSearch) qs.set('search', nextSearch);
+      const res = await fetch(`/api/admin/roles?${qs.toString()}`, { credentials: 'include' });
+      if (!res.ok) return null;
+      const next = (await res.json()) as RoleListVO;
+      if (next.items.length === 0 && next.totalPages > 0 && next.page > next.totalPages) {
+        return fetchRoles(next.totalPages, nextLimit, nextSearch, focusRole);
+      }
+      setData(next);
+      setPage(next.page);
+      setLimit(next.limit);
+      syncUrlPagination(next.page, next.limit, DEFAULT_ROLES_LIMIT);
+      if (focusRole) {
+        const refreshed = next.items.find((r) => r.id === focusRole.id) ?? focusRole;
+        selectRole(refreshed);
+      }
+      return next;
+    } finally {
+      setLoadingRoles(false);
+    }
+  };
+
+  const refreshAllRoles = async () => {
+    const res = await fetch('/api/admin/roles?page=1&limit=100', { credentials: 'include' });
+    if (!res.ok) return null;
+    const body = (await res.json()) as RoleListVO;
+    setAllRoles(body.items);
+    return body.items;
+  };
+
+  const handleRoleSearchChange = (value: string) => {
+    setRoleSearch(value);
+    if (roleSearchTimerRef.current) clearTimeout(roleSearchTimerRef.current);
+    roleSearchTimerRef.current = setTimeout(() => {
+      void fetchRoles(1, limit, value.trim());
+    }, 220);
   };
 
   const isSelfRole = Boolean(
@@ -101,7 +160,7 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
       JSON.stringify(draftMatrix) !== JSON.stringify(selected.permissions)),
   );
 
-  const totalUsers = useMemo(() => roles.reduce((sum, r) => sum + r.userCount, 0), [roles]);
+  const totalUsers = useMemo(() => allRoles.reduce((sum, r) => sum + r.userCount, 0), [allRoles]);
   const permSummary = useMemo(() => countEnabledPermissions(draftMatrix), [draftMatrix]);
 
   const handleSave = async () => {
@@ -124,7 +183,7 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
         setNotice({ kind: 'err', text: body.error ?? 'Failed to save permissions' });
         return;
       }
-      await reloadRoles(selected.id);
+      await Promise.all([fetchRoles(page, limit, roleSearch.trim(), body), refreshAllRoles()]);
       setNotice({ kind: 'ok', text: `Saved permissions for "${body.name}"` });
     } catch {
       setNotice({ kind: 'err', text: 'Network error while saving permissions' });
@@ -142,12 +201,12 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
         method: 'POST',
         credentials: 'include',
       });
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      const body = (await res.json().catch(() => ({}))) as RoleVO & { error?: string };
       if (!res.ok) {
         setNotice({ kind: 'err', text: body.error ?? 'Failed to reset role' });
         return;
       }
-      await reloadRoles(selected.id);
+      await Promise.all([fetchRoles(page, limit, roleSearch.trim(), body), refreshAllRoles()]);
       setNotice({ kind: 'ok', text: `Reset "${selected.name}" to default policy` });
     } catch {
       setNotice({ kind: 'err', text: 'Network error while resetting role' });
@@ -161,7 +220,7 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
     setBusy(true);
     setNotice(null);
     try {
-      const source = cloneFromId ? roles.find((r) => String(r.id) === cloneFromId) : undefined;
+      const source = cloneFromId ? allRoles.find((r) => String(r.id) === cloneFromId) : undefined;
       const res = await fetch('/api/admin/roles', {
         method: 'POST',
         credentials: 'include',
@@ -183,7 +242,11 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
       setNewSlug('');
       setNewDesc('');
       setCloneFromId('');
-      await reloadRoles(body.id);
+      setRoleSearch('');
+      const latestAll = await refreshAllRoles();
+      const totalCount = latestAll?.length ?? data.totalDocs + 1;
+      const targetPage = Math.max(1, Math.ceil(totalCount / limit));
+      await fetchRoles(targetPage, limit, '', body);
       setNotice({ kind: 'ok', text: `Created role "${body.name}"` });
     } catch {
       setNotice({ kind: 'err', text: 'Network error while creating role' });
@@ -194,6 +257,7 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
 
   const handleDelete = async () => {
     if (!selected || selected.isSystem || selected.isSuperAdmin) return;
+    const deletedName = selected.name;
     setBusy(true);
     setNotice(null);
     try {
@@ -207,8 +271,13 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
         return;
       }
       setDeleteOpen(false);
-      await reloadRoles();
-      setNotice({ kind: 'ok', text: `Deleted role "${selected.name}"` });
+      const [nextList] = await Promise.all([
+        fetchRoles(page, limit, roleSearch.trim()),
+        refreshAllRoles(),
+      ]);
+      const fallback = nextList?.items[0] ?? null;
+      if (fallback) selectRole(fallback);
+      setNotice({ kind: 'ok', text: `Deleted role "${deletedName}"` });
     } catch {
       setNotice({ kind: 'err', text: 'Network error while deleting role' });
     } finally {
@@ -263,42 +332,78 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
       <div className="za-rbac-layout">
         <aside className="za-roles-dir">
           <div className="za-roles-dir__head">
-            <span className="za-roles-dir__heading">Roles ({roles.length})</span>
+            <span className="za-roles-dir__heading">Roles ({data.totalDocs})</span>
             <span className="za-roles-dir__total">{totalUsers} users total</span>
           </div>
 
+          <div className="za-roles-dir__search">
+            <div className="za-search-box za-search-box--full">
+              <Search aria-hidden="true" />
+              <input
+                type="search"
+                className="za-input"
+                placeholder="Filter roles..."
+                aria-label="Filter roles"
+                value={roleSearch}
+                onChange={(e) => handleRoleSearchChange(e.target.value)}
+              />
+            </div>
+          </div>
+
           <ul className="za-role-list">
-            {roles.map((r) => {
-              const active = selected?.id === r.id;
-              return (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    className={`za-role-item ${active ? 'is-active' : ''}`}
-                    onClick={() => selectRole(r)}
-                  >
-                    <div className="za-role-item__head">
-                      <span className="za-role-item__name">{r.name}</span>
-                      {(r.isSystem || r.isSuperAdmin) && (
-                        <span
-                          className="za-badge-pill za-badge-pill--muted"
-                          style={{ fontSize: '11px' }}
-                        >
-                          <Lock size={11} aria-hidden="true" />
-                          {r.isSuperAdmin ? 'Locked' : 'System'}
-                        </span>
-                      )}
-                    </div>
-                    {r.description && <p className="za-role-item__desc">{r.description}</p>}
-                    <span className="za-role-item__users">
-                      <Users aria-hidden="true" />
-                      {r.userCount} user{r.userCount === 1 ? '' : 's'}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+            {data.items.length === 0 ? (
+              <li className="za-table__empty" style={{ padding: '20px 12px' }}>
+                {loadingRoles ? 'Loading roles…' : 'No roles match the filter.'}
+              </li>
+            ) : (
+              data.items.map((r) => {
+                const active = selected?.id === r.id;
+                return (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      className={`za-role-item ${active ? 'is-active' : ''}`}
+                      onClick={() => selectRole(r)}
+                    >
+                      <div className="za-role-item__head">
+                        <span className="za-role-item__name">{r.name}</span>
+                        {(r.isSystem || r.isSuperAdmin) && (
+                          <span
+                            className="za-badge-pill za-badge-pill--muted"
+                            style={{ fontSize: '11px' }}
+                          >
+                            <Lock size={11} aria-hidden="true" />
+                            {r.isSuperAdmin ? 'Locked' : 'System'}
+                          </span>
+                        )}
+                      </div>
+                      {r.description && <p className="za-role-item__desc">{r.description}</p>}
+                      <span className="za-role-item__users">
+                        <Users aria-hidden="true" />
+                        {r.userCount} user{r.userCount === 1 ? '' : 's'}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })
+            )}
           </ul>
+
+          <PaginationBar
+            compact
+            page={data.page}
+            limit={limit}
+            totalDocs={data.totalDocs}
+            totalPages={data.totalPages}
+            hasPrevPage={data.hasPrevPage}
+            hasNextPage={data.hasNextPage}
+            itemCount={data.items.length}
+            itemLabel="roles"
+            loading={loadingRoles}
+            pageSizeOptions={ROLE_PAGE_SIZES}
+            onPageChange={(nextPage) => void fetchRoles(nextPage, limit, roleSearch.trim())}
+            onLimitChange={(nextLimit) => void fetchRoles(1, nextLimit, roleSearch.trim())}
+          />
 
           <div className="za-roles-dir__foot">
             <ShieldCheck aria-hidden="true" />
@@ -481,7 +586,7 @@ export function RbacManagementClient({ actor, initialRoles }: RbacManagementClie
                   onChange={(e) => setCloneFromId(e.target.value)}
                 >
                   <option value="">Start with empty permissions</option>
-                  {roles
+                  {allRoles
                     .filter((r) => !r.isSuperAdmin || actor.role?.isSuperAdmin)
                     .map((r) => (
                       <option key={r.id} value={String(r.id)}>

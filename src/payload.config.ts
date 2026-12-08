@@ -151,7 +151,7 @@ export default buildConfig({
       beforeLogin: ['/cms/admin/LoginHero#LoginHero'],
       afterLogin: ['/cms/admin/LoginFooter#LoginFooter'],
       beforeDashboard: ['/cms/admin/Dashboard#Dashboard'],
-      beforeNavLinks: ['/cms/admin/NavBrand#NavBrand'],
+      Nav: '/cms/admin/Nav#Nav',
       afterNavLinks: ['/cms/admin/NavAccessLinks#NavAccessLinks'],
       logout: { Button: '/cms/admin/NavAccount#NavAccount' },
       actions: ['/cms/admin/HeaderActions#HeaderActions'],

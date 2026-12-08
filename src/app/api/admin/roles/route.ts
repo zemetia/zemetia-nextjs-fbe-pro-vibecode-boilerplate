@@ -1,12 +1,21 @@
 import { NextResponse } from 'next/server';
 
-import { parseJsonBody, withApiAuthz } from '@/lib/authz/guards';
-import { createRoleSchema } from '@/lib/validations';
+import { parseJsonBody, ValidationError, withApiAuthz } from '@/lib/authz/guards';
+import { createRoleSchema, listRolesQuerySchema } from '@/lib/validations';
 import { clientIp } from '@/proxy/client-ip';
 import { roleService } from '@/services/role.service';
 
-export const GET = withApiAuthz('roles', 'view', async ({ actor, payload }) => {
-  const result = await roleService.list(actor, payload);
+export const GET = withApiAuthz('roles', 'view', async ({ actor, payload, request }) => {
+  const { searchParams } = new URL(request.url);
+  const parsed = listRolesQuerySchema.safeParse({
+    page: searchParams.get('page') ?? undefined,
+    limit: searchParams.get('limit') ?? undefined,
+    search: searchParams.get('search') || undefined,
+  });
+  if (!parsed.success) {
+    throw new ValidationError(parsed.error.issues[0]?.message ?? 'Invalid query parameters');
+  }
+  const result = await roleService.list(actor, parsed.data, payload);
   return NextResponse.json(result);
 });
 

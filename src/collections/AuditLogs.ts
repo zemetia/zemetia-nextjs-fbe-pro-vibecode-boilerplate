@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { payloadAccess, payloadAdminHidden } from '../cms/access';
+import { payloadAccess } from '../cms/access';
 
 export const AuditLogs: CollectionConfig = {
   slug: 'audit-logs',
@@ -10,7 +10,7 @@ export const AuditLogs: CollectionConfig = {
     useAsTitle: 'action',
     defaultColumns: ['action', 'actorEmail', 'targetType', 'summary', 'createdAt'],
     description: 'Append-only audit trail of security, user, role, and CMS events.',
-    hidden: payloadAdminHidden('audit-logs'),
+    hidden: true,
   },
   access: {
     read: payloadAccess('audit-logs', 'view'),

@@ -166,4 +166,59 @@ describe('RBAC domain services (Layer 3 + AuditLogs)', () => {
       }),
     );
   });
+
+  it('roleService.list supports pagination and search query parameters', async () => {
+    const superAdmin = makeActor('super-admin', 1);
+    const findMock = vi.fn().mockImplementation(async ({ collection }) => {
+      if (collection === 'roles') {
+        return {
+          docs: [
+            {
+              id: 3,
+              name: 'Editor',
+              slug: 'editor',
+              description: 'Edits pages',
+              isSystem: true,
+              isSuperAdmin: false,
+              permissions: {},
+              createdAt: '2026-12-01T00:00:00.000Z',
+              updatedAt: '2026-12-01T00:00:00.000Z',
+            },
+          ],
+          totalDocs: 5,
+          page: 2,
+          limit: 2,
+          totalPages: 3,
+          hasNextPage: true,
+          hasPrevPage: true,
+        };
+      }
+      return { docs: [{ role: 3 }, { role: 3 }] };
+    });
+
+    const mockPayload = { find: findMock } as unknown as Parameters<typeof roleService.list>[2];
+    const result = await roleService.list(
+      superAdmin,
+      { page: 2, limit: 2, search: 'edit' },
+      mockPayload,
+    );
+
+    expect(findMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'roles',
+        page: 2,
+        limit: 2,
+        where: expect.objectContaining({ or: expect.any(Array) }),
+      }),
+    );
+    expect(result).toMatchObject({
+      totalDocs: 5,
+      page: 2,
+      limit: 2,
+      totalPages: 3,
+      hasNextPage: true,
+      hasPrevPage: true,
+    });
+    expect(result.items[0]?.userCount).toBe(2);
+  });
 });

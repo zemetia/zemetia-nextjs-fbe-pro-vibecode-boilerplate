@@ -5,6 +5,12 @@ import { useRef, useState } from 'react';
 
 import type { AuditLogListVO } from '@/types/value-objects';
 
+import { PaginationBar } from '../components/PaginationBar';
+import { syncUrlPagination } from '../pagination';
+
+const DEFAULT_AUDIT_LIMIT = 25;
+const AUDIT_PAGE_SIZES = [5, 10, 25, 50] as const;
+
 const formatTimestamp = (iso: string): string => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
@@ -26,7 +32,8 @@ const TARGET_TABS = [
 
 export function AuditLogsClient({ initialData }: { initialData: AuditLogListVO }) {
   const [data, setData] = useState<AuditLogListVO>(initialData);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialData.page);
+  const [limit, setLimit] = useState(initialData.limit || DEFAULT_AUDIT_LIMIT);
   const [targetType, setTargetType] = useState('');
   const [actionFilter, setActionFilter] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,20 +43,29 @@ export function AuditLogsClient({ initialData }: { initialData: AuditLogListVO }
     nextPage = page,
     nextTarget = targetType,
     nextAction = actionFilter.trim(),
+    nextLimit = limit,
   ) => {
     setLoading(true);
     try {
-      const qs = new URLSearchParams({ page: String(nextPage), limit: '25' });
+      const qs = new URLSearchParams({
+        page: String(nextPage),
+        limit: String(nextLimit),
+      });
       if (nextTarget) qs.set('targetType', nextTarget);
       if (nextAction) qs.set('action', nextAction);
       const res = await fetch(`/api/admin/audit-logs?${qs.toString()}`, {
         credentials: 'include',
       });
-      if (res.ok) {
-        const next = (await res.json()) as AuditLogListVO;
-        setData(next);
-        setPage(next.page);
+      if (!res.ok) return;
+      const next = (await res.json()) as AuditLogListVO;
+      if (next.items.length === 0 && next.totalPages > 0 && next.page > next.totalPages) {
+        await load(next.totalPages, nextTarget, nextAction, nextLimit);
+        return;
       }
+      setData(next);
+      setPage(next.page);
+      setLimit(next.limit);
+      syncUrlPagination(next.page, next.limit, DEFAULT_AUDIT_LIMIT);
     } finally {
       setLoading(false);
     }
@@ -59,17 +75,9 @@ export function AuditLogsClient({ initialData }: { initialData: AuditLogListVO }
     setActionFilter(value);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      void load(1, targetType, value.trim());
+      void load(1, targetType, value.trim(), limit);
     }, 220);
   };
-
-  const totalPages = Math.max(1, data.totalPages);
-  const maxPageWindow = Math.min(5, totalPages);
-  const windowStart = Math.max(
-    1,
-    Math.min(data.page - Math.floor(maxPageWindow / 2), totalPages - maxPageWindow + 1),
-  );
-  const pageNumbers = Array.from({ length: maxPageWindow }, (_, idx) => windowStart + idx);
 
   return (
     <section className="za-view">
@@ -109,7 +117,7 @@ export function AuditLogsClient({ initialData }: { initialData: AuditLogListVO }
                 className={`za-tab ${active ? 'is-active' : ''}`}
                 onClick={() => {
                   setTargetType(t.value);
-                  void load(1, t.value, actionFilter.trim());
+                  void load(1, t.value, actionFilter.trim(), limit);
                 }}
               >
                 {t.label}
@@ -141,7 +149,7 @@ export function AuditLogsClient({ initialData }: { initialData: AuditLogListVO }
               ) : (
                 data.items.map((log) => (
                   <tr key={log.id}>
-                    <td className="za-muted">{formatTimestamp(log.createdAt)}</td>
+                    <td className="za-muted za-nowrap">{formatTimestamp(log.createdAt)}</td>
                     <td style={{ fontWeight: 500 }}>{log.actorEmail}</td>
                     <td>
                       <code className="za-code">{log.action}</code>
@@ -159,41 +167,20 @@ export function AuditLogsClient({ initialData }: { initialData: AuditLogListVO }
           </table>
         </div>
 
-        <div className="za-pagination">
-          <span className="za-muted">
-            {data.totalDocs} event{data.totalDocs === 1 ? '' : 's'} · Page {data.page} of{' '}
-            {totalPages}
-          </span>
-          <div className="za-page-nums">
-            <button
-              type="button"
-              className="za-page-btn"
-              disabled={!data.hasPrevPage || loading}
-              onClick={() => void load(Math.max(1, page - 1))}
-            >
-              Previous
-            </button>
-            {pageNumbers.map((num) => (
-              <button
-                key={num}
-                type="button"
-                className={`za-page-btn ${data.page === num ? 'is-active' : ''}`}
-                disabled={loading}
-                onClick={() => void load(num)}
-              >
-                {num}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="za-page-btn"
-              disabled={!data.hasNextPage || loading}
-              onClick={() => void load(page + 1)}
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        <PaginationBar
+          page={data.page}
+          limit={limit}
+          totalDocs={data.totalDocs}
+          totalPages={data.totalPages}
+          hasPrevPage={data.hasPrevPage}
+          hasNextPage={data.hasNextPage}
+          itemCount={data.items.length}
+          itemLabel="events"
+          loading={loading}
+          pageSizeOptions={AUDIT_PAGE_SIZES}
+          onPageChange={(nextPage) => void load(nextPage, targetType, actionFilter.trim(), limit)}
+          onLimitChange={(nextLimit) => void load(1, targetType, actionFilter.trim(), nextLimit)}
+        />
       </div>
     </section>
   );

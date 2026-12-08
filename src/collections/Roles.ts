@@ -1,6 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload';
 
-import { payloadAccess, payloadAdminHidden } from '../cms/access';
+import { payloadAccess } from '../cms/access';
 import { formatSlug } from '../cms/fields/slug';
 import { normalizePermissionMatrix } from '../lib/authz/resolve';
 import type { PermissionMatrix } from '../lib/authz/types';
@@ -13,7 +13,7 @@ export const Roles: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'isSystem', 'isSuperAdmin', 'updatedAt'],
     description: 'Dynamic RBAC roles and per-resource permission matrices.',
-    hidden: payloadAdminHidden('roles'),
+    hidden: true,
   },
   access: {
     read: payloadAccess('roles', 'view'),

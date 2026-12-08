@@ -10,7 +10,9 @@ export function AdminPageTemplate({
   viewProps: AdminViewServerProps;
   children: ReactNode;
 }) {
-  const { initPageResult, params, searchParams } = viewProps;
+  const { initPageResult, params, searchParams, viewActions } = viewProps;
+  const resolvedActions =
+    viewActions ?? initPageResult.req.payload.config.admin.components?.actions;
   return (
     <DefaultTemplate
       i18n={initPageResult.req.i18n}
@@ -21,7 +23,11 @@ export function AdminPageTemplate({
       req={initPageResult.req}
       searchParams={searchParams}
       user={initPageResult.req.user ?? undefined}
-      visibleEntities={initPageResult.visibleEntities}
+      {...(resolvedActions ? { viewActions: resolvedActions } : {})}
+      visibleEntities={{
+        collections: initPageResult.visibleEntities?.collections,
+        globals: initPageResult.visibleEntities?.globals,
+      }}
     >
       {children}
     </DefaultTemplate>

@@ -37,6 +37,7 @@ import { NavItemRowLabel as NavItemRowLabel_45d11b0ad7a365d705b05e5c8176f7ab } f
 import { TextRowLabel as TextRowLabel_45d11b0ad7a365d705b05e5c8176f7ab } from '../../../cms/admin/RowLabel'
 import { SiteSettingsNote as SiteSettingsNote_6dd169256ceb0753b456b8aa10321361 } from '../../../cms/admin/FieldNote'
 import { Avatar as Avatar_449cb5a744bf1c534f8d677eb283b67b } from '../../../cms/admin/Avatar'
+import { Nav as Nav_fb23259de902d59a021c78b63852ffe2 } from '../../../cms/admin/Nav'
 import { NavAccount as NavAccount_94606a60a4ac5bcc05c22ebf8c9234bf } from '../../../cms/admin/NavAccount'
 import { Icon as Icon_30ebd91e9e497d4885819d35d826364a } from '../../../cms/admin/Brand'
 import { Logo as Logo_30ebd91e9e497d4885819d35d826364a } from '../../../cms/admin/Brand'
@@ -45,7 +46,6 @@ import { LoginFooter as LoginFooter_fbd416d8195cd60426e0b89ee6ec7b03 } from '../
 import { NavAccessLinks as NavAccessLinks_41d1ba4b7ed9102dbd8adbbc871f46b1 } from '../../../cms/admin/NavAccessLinks'
 import { Dashboard as Dashboard_bcc9457ef7c3b677576160df84c91a20 } from '../../../cms/admin/Dashboard'
 import { LoginHero as LoginHero_2784f63f2bf58d568f0b8fa8bab1952c } from '../../../cms/admin/LoginHero'
-import { NavBrand as NavBrand_a5dff4f2857a560d2ce54fe046743300 } from '../../../cms/admin/NavBrand'
 import { UserManagementView as UserManagementView_a5e918f215c9d5d97f1c6269c0bc81a9 } from '../../../cms/admin/views/UserManagementView'
 import { RbacManagementView as RbacManagementView_35801b0acc9bcfbbc72e137ce77a0bf5 } from '../../../cms/admin/views/RbacManagementView'
 import { AuditLogsView as AuditLogsView_14f48180abd6c12106f8a957ade3021b } from '../../../cms/admin/views/AuditLogsView'
@@ -93,6 +93,7 @@ export const importMap = {
   "/cms/admin/RowLabel#TextRowLabel": TextRowLabel_45d11b0ad7a365d705b05e5c8176f7ab,
   "/cms/admin/FieldNote#SiteSettingsNote": SiteSettingsNote_6dd169256ceb0753b456b8aa10321361,
   "/cms/admin/Avatar#Avatar": Avatar_449cb5a744bf1c534f8d677eb283b67b,
+  "/cms/admin/Nav#Nav": Nav_fb23259de902d59a021c78b63852ffe2,
   "/cms/admin/NavAccount#NavAccount": NavAccount_94606a60a4ac5bcc05c22ebf8c9234bf,
   "/cms/admin/Brand#Icon": Icon_30ebd91e9e497d4885819d35d826364a,
   "/cms/admin/Brand#Logo": Logo_30ebd91e9e497d4885819d35d826364a,
@@ -101,7 +102,6 @@ export const importMap = {
   "/cms/admin/NavAccessLinks#NavAccessLinks": NavAccessLinks_41d1ba4b7ed9102dbd8adbbc871f46b1,
   "/cms/admin/Dashboard#Dashboard": Dashboard_bcc9457ef7c3b677576160df84c91a20,
   "/cms/admin/LoginHero#LoginHero": LoginHero_2784f63f2bf58d568f0b8fa8bab1952c,
-  "/cms/admin/NavBrand#NavBrand": NavBrand_a5dff4f2857a560d2ce54fe046743300,
   "/cms/admin/views/UserManagementView#UserManagementView": UserManagementView_a5e918f215c9d5d97f1c6269c0bc81a9,
   "/cms/admin/views/RbacManagementView#RbacManagementView": RbacManagementView_35801b0acc9bcfbbc72e137ce77a0bf5,
   "/cms/admin/views/AuditLogsView#AuditLogsView": AuditLogsView_14f48180abd6c12106f8a957ade3021b,

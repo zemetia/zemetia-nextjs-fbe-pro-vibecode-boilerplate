@@ -1,5 +1,5 @@
 import config from '@payload-config';
-import { getPayload, type Payload } from 'payload';
+import { getPayload, type Payload, type Where } from 'payload';
 
 import {
   assertGrantableRoleMutation,
@@ -12,7 +12,7 @@ import {
 import { getDefaultRoleTemplate } from '@/lib/authz/resources';
 import { isPermissionSubset, normalizePermissionMatrix } from '@/lib/authz/resolve';
 import type { AuthzActor, PermissionMatrix } from '@/lib/authz/types';
-import type { CreateRoleInput, UpdateRoleInput } from '@/lib/validations';
+import type { CreateRoleInput, ListRolesQuery, UpdateRoleInput } from '@/lib/validations';
 import type { Role } from '@/payload-types';
 import type { RoleListVO, RoleVO } from '@/types/value-objects';
 
@@ -39,17 +39,35 @@ function toRoleVO(doc: Role, userCount = 0): RoleVO {
 }
 
 export const roleService = {
-  async list(actor: AuthzActor, payloadClient?: Payload): Promise<RoleListVO> {
+  async list(
+    actor: AuthzActor,
+    query: Partial<ListRolesQuery> = {},
+    payloadClient?: Payload,
+  ): Promise<RoleListVO> {
     requireServiceAccess(actor, 'roles', 'view');
     const payload = payloadClient ?? (await getPayload({ config }));
+
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const where: Where | undefined = query.search
+      ? {
+          or: [
+            { name: { contains: query.search } },
+            { slug: { contains: query.search } },
+            { description: { contains: query.search } },
+          ],
+        }
+      : undefined;
 
     const [rolesRes, usersRes] = await Promise.all([
       payload.find({
         collection: 'roles',
+        page,
+        limit,
         sort: 'id',
-        limit: 100,
         depth: 0,
         overrideAccess: true,
+        ...(where ? { where } : {}),
       }),
       payload.find({
         collection: 'users',
@@ -71,6 +89,11 @@ export const roleService = {
     return {
       items: rolesRes.docs.map((doc) => toRoleVO(doc, counts.get(doc.id) ?? 0)),
       totalDocs: rolesRes.totalDocs,
+      page: rolesRes.page ?? page,
+      limit: rolesRes.limit,
+      totalPages: rolesRes.totalPages,
+      hasNextPage: rolesRes.hasNextPage,
+      hasPrevPage: rolesRes.hasPrevPage,
     };
   },
 

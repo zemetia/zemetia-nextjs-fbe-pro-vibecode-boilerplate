@@ -55,7 +55,7 @@ export const RESOURCES: readonly ResourceDef[] = [
     label: 'Users',
     description: 'Team accounts, status lifecycle, and role assignments.',
     group: 'Access Control',
-    pages: ['/admin/user-management', '/admin/collections/users'],
+    pages: ['/admin/user-management'],
     apis: ['/api/admin/users', '/api/users'],
     services: [
       'userService.list',
@@ -74,7 +74,7 @@ export const RESOURCES: readonly ResourceDef[] = [
     label: 'Roles & Permissions',
     description: 'Custom roles and per-resource RBAC permission matrices.',
     group: 'Access Control',
-    pages: ['/admin/rbac', '/admin/access-management', '/admin/collections/roles'],
+    pages: ['/admin/rbac', '/admin/access-management'],
     apis: ['/api/admin/roles', '/api/roles'],
     services: [
       'roleService.list',
@@ -93,7 +93,7 @@ export const RESOURCES: readonly ResourceDef[] = [
     label: 'Audit Logs',
     description: 'Immutable append-only log of security and RBAC mutations.',
     group: 'Access Control',
-    pages: ['/admin/audit-logs', '/admin/collections/audit-logs'],
+    pages: ['/admin/audit-logs'],
     apis: ['/api/admin/audit-logs', '/api/audit-logs'],
     services: ['auditService.list', 'auditService.record'],
     supportsOwnScope: false,

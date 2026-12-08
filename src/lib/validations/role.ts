@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { nameSchema } from './common';
+import { nameSchema, paginationSchema } from './common';
 
 export const scopeModeSchema = z.enum(['none', 'own', 'all']);
 
@@ -33,5 +33,10 @@ export const updateRoleSchema = z.object({
   permissions: permissionMatrixSchema,
 });
 
+export const listRolesQuerySchema = paginationSchema.extend({
+  search: z.string().trim().max(100).optional(),
+});
+
+export type ListRolesQuery = z.infer<typeof listRolesQuerySchema>;
 export type CreateRoleInput = z.infer<typeof createRoleSchema>;
 export type UpdateRoleInput = z.infer<typeof updateRoleSchema>;
