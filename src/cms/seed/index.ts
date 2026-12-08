@@ -4,8 +4,94 @@ import type { Endpoint, Payload, PayloadRequest } from 'payload';
 import { resolveActorFromRequest } from '../../lib/authz/actor';
 import { ensureDefaultRoles } from '../../lib/authz/invariants';
 import { canAccess } from '../../lib/authz/resolve';
+import type { UserStatus } from '../../lib/authz/types';
 
-export async function seed(payload: Payload, req: PayloadRequest) {
+export interface SeedOptions {
+  /** Seed dev/testing accounts for every RBAC role (`admin`, `editor`, `viewer`, `suspended`). */
+  includeTestUsers?: boolean;
+}
+
+export interface SeedAccountSpec {
+  name: string;
+  email: string;
+  password: string;
+  roleSlug: 'super-admin' | 'admin' | 'editor' | 'viewer';
+  status: UserStatus;
+}
+
+export interface SeedResult {
+  rolesEnsured: number;
+  createdUsers: string[];
+  existingUsers: string[];
+  homePageId: number;
+  createdHomePage: boolean;
+}
+
+function shouldSeedTestUsers(options?: SeedOptions): boolean {
+  if (typeof options?.includeTestUsers === 'boolean') return options.includeTestUsers;
+  if (process.env['SEED_TEST_USERS'] === 'true') return true;
+  if (process.env['SEED_TEST_USERS'] === 'false') return false;
+  return process.env['NODE_ENV'] !== 'production';
+}
+
+function resolveSeedAccounts(includeTestUsers: boolean): SeedAccountSpec[] {
+  const adminEmail = process.env['SEED_ADMIN_EMAIL']?.trim() || 'admin@example.com';
+  const adminPassword = process.env['SEED_ADMIN_PASSWORD'] || (includeTestUsers ? 'Admin123!' : '');
+  const adminName = process.env['SEED_ADMIN_NAME']?.trim() || 'Super Admin';
+  const testPassword = process.env['SEED_TEST_PASSWORD'] || 'TestPass123!';
+
+  const accounts: SeedAccountSpec[] = [];
+  if (adminEmail && adminPassword) {
+    accounts.push({
+      name: adminName,
+      email: adminEmail,
+      password: adminPassword,
+      roleSlug: 'super-admin',
+      status: 'active',
+    });
+  }
+
+  if (includeTestUsers) {
+    accounts.push(
+      {
+        name: 'Admin User',
+        email: 'admin-user@example.com',
+        password: testPassword,
+        roleSlug: 'admin',
+        status: 'active',
+      },
+      {
+        name: 'Editor User',
+        email: 'editor@example.com',
+        password: testPassword,
+        roleSlug: 'editor',
+        status: 'active',
+      },
+      {
+        name: 'Viewer User',
+        email: 'viewer@example.com',
+        password: testPassword,
+        roleSlug: 'viewer',
+        status: 'active',
+      },
+      {
+        name: 'Suspended User',
+        email: 'suspended@example.com',
+        password: testPassword,
+        roleSlug: 'viewer',
+        status: 'suspended',
+      },
+    );
+  }
+
+  return accounts;
+}
+
+export async function seed(
+  payload: Payload,
+  req: PayloadRequest,
+  options?: SeedOptions,
+): Promise<SeedResult> {
   // Pin the locale on every call: the Local API writes `locale` back onto the shared `req`.
   const base = {
     req,
@@ -16,23 +102,47 @@ export async function seed(payload: Payload, req: PayloadRequest) {
 
   // ─── Roles ───────────────────────────────────────────────────────────────
   const superAdminRoleId = await ensureDefaultRoles(payload, req);
+  const allRoles = await payload.find({
+    ...base,
+    collection: 'roles',
+    depth: 0,
+    limit: 100,
+  });
+  const roleIdBySlug = new Map(allRoles.docs.map((r) => [r.slug, r.id]));
 
   // ─── Users ───────────────────────────────────────────────────────────────
-  const { SEED_ADMIN_EMAIL: email, SEED_ADMIN_PASSWORD: password } = process.env;
-  const { totalDocs: userCount } = await payload.count({ ...base, collection: 'users' });
-  if (userCount === 0 && email && password) {
+  const includeTestUsers = shouldSeedTestUsers(options);
+  const accounts = resolveSeedAccounts(includeTestUsers);
+  const createdUsers: string[] = [];
+  const existingUsers: string[] = [];
+
+  for (const account of accounts) {
+    const existing = await payload.find({
+      ...base,
+      collection: 'users',
+      where: { email: { equals: account.email } },
+      depth: 0,
+      limit: 1,
+    });
+    if (existing.docs.length > 0) {
+      existingUsers.push(account.email);
+      continue;
+    }
+
+    const roleId = roleIdBySlug.get(account.roleSlug) ?? superAdminRoleId;
     await payload.create({
       ...base,
       collection: 'users',
       data: {
-        name: process.env['SEED_ADMIN_NAME'] || 'Admin',
-        email,
-        password,
-        role: superAdminRoleId,
-        status: 'active',
+        name: account.name,
+        email: account.email,
+        password: account.password,
+        role: roleId,
+        status: account.status,
         tokenVersion: 1,
       },
     });
+    createdUsers.push(account.email);
   }
 
   // Ensure any roleless user created prior to RBAC gets super-admin access so nobody is locked out.
@@ -52,98 +162,110 @@ export async function seed(payload: Payload, req: PayloadRequest) {
   }
 
   // ─── Pages ───────────────────────────────────────────────────────────────
-  const home = await payload.create({
+  const existingHome = await payload.find({
     ...base,
     collection: 'pages',
-    data: {
-      title: 'Home',
-      slug: 'home',
-      _status: 'published',
-      layout: [
-        {
-          blockType: 'hero',
-          variant: 'minimal',
-          eyebrow: 'Zemetia Boilerplate',
-          heading: 'Ship modern web apps with Payload CMS on Cloudflare.',
-          subheading:
-            'Built with Next.js 16, vinext, D1 SQLite, R2 storage, strict TypeScript, and next-intl localization.',
-          links: [
-            {
-              link: {
-                type: 'custom',
-                url: '/about',
-                label: 'Learn more',
-                appearance: 'primary',
-              },
-            },
-            {
-              link: {
-                type: 'custom',
-                url: '/admin',
-                label: 'Open CMS Admin',
-                appearance: 'outline',
-              },
-            },
-          ],
-        },
-        {
-          blockType: 'testimonials',
-          heading: 'Engineered for clarity',
-          quotes: [
-            {
-              quote:
-                'Edge-ready Payload CMS with D1 and R2 means zero cold-start database pools and global media delivery.',
-              author: 'Architecture Team',
-              source: 'Cloudflare Workers + vinext',
-            },
-            {
-              quote:
-                'Strict DTO-to-VO boundaries keep CMS schema changes isolated from your presentation components.',
-              author: 'Frontend Guild',
-              source: 'Next.js 16 + TypeScript 6',
-            },
-            {
-              quote:
-                'Built-in draft mode, live preview, localization, and accessible blocks ready to customize.',
-              author: 'Product Engineering',
-              source: 'Zemetia Studio',
-            },
-          ],
-        },
-        {
-          blockType: 'faq',
-          heading: 'Frequently asked questions',
-          items: [
-            {
-              question: 'How do I customize this homepage?',
-              answer:
-                'Open the Admin Studio at /admin, edit the Home page blocks, preview changes live, and publish.',
-            },
-            {
-              question: 'Where are uploaded images stored?',
-              answer:
-                'Media files are stored in Cloudflare R2 and served through /api/media/file/... with pre-generated WebP variants.',
-            },
-          ],
-        },
-        {
-          blockType: 'cta',
-          heading: 'Ready to build your product?',
-          body: 'Replace these starter blocks in the CMS admin or add your own domain collections.',
-          links: [
-            {
-              link: {
-                type: 'custom',
-                url: '/admin',
-                label: 'Open Admin Studio',
-                appearance: 'primary',
-              },
-            },
-          ],
-        },
-      ],
-    },
+    where: { slug: { equals: 'home' } },
+    depth: 0,
+    limit: 1,
   });
+
+  let createdHomePage = false;
+  const home =
+    existingHome.docs[0] ??
+    ((createdHomePage = true),
+    await payload.create({
+      ...base,
+      collection: 'pages',
+      data: {
+        title: 'Home',
+        slug: 'home',
+        _status: 'published',
+        layout: [
+          {
+            blockType: 'hero',
+            variant: 'minimal',
+            eyebrow: 'Zemetia Boilerplate',
+            heading: 'Ship modern web apps with Payload CMS on Cloudflare.',
+            subheading:
+              'Built with Next.js 16, vinext, D1 SQLite, R2 storage, strict TypeScript, and next-intl localization.',
+            links: [
+              {
+                link: {
+                  type: 'custom',
+                  url: '/about',
+                  label: 'Learn more',
+                  appearance: 'primary',
+                },
+              },
+              {
+                link: {
+                  type: 'custom',
+                  url: '/admin',
+                  label: 'Open CMS Admin',
+                  appearance: 'outline',
+                },
+              },
+            ],
+          },
+          {
+            blockType: 'testimonials',
+            heading: 'Engineered for clarity',
+            quotes: [
+              {
+                quote:
+                  'Edge-ready Payload CMS with D1 and R2 means zero cold-start database pools and global media delivery.',
+                author: 'Architecture Team',
+                source: 'Cloudflare Workers + vinext',
+              },
+              {
+                quote:
+                  'Strict DTO-to-VO boundaries keep CMS schema changes isolated from your presentation components.',
+                author: 'Frontend Guild',
+                source: 'Next.js 16 + TypeScript 6',
+              },
+              {
+                quote:
+                  'Built-in draft mode, live preview, localization, and accessible blocks ready to customize.',
+                author: 'Product Engineering',
+                source: 'Zemetia Studio',
+              },
+            ],
+          },
+          {
+            blockType: 'faq',
+            heading: 'Frequently asked questions',
+            items: [
+              {
+                question: 'How do I customize this homepage?',
+                answer:
+                  'Open the Admin Studio at /admin, edit the Home page blocks, preview changes live, and publish.',
+              },
+              {
+                question: 'Where are uploaded images stored?',
+                answer:
+                  'Media files are stored in Cloudflare R2 and served through /api/media/file/... with pre-generated WebP variants.',
+              },
+            ],
+          },
+          {
+            blockType: 'cta',
+            heading: 'Ready to build your product?',
+            body: 'Replace these starter blocks in the CMS admin or add your own domain collections.',
+            links: [
+              {
+                link: {
+                  type: 'custom',
+                  url: '/admin',
+                  label: 'Open Admin Studio',
+                  appearance: 'primary',
+                },
+              },
+            ],
+          },
+        ],
+      },
+    }));
 
   // ─── Globals ─────────────────────────────────────────────────────────────
   await payload.updateGlobal({
@@ -203,6 +325,14 @@ export async function seed(payload: Payload, req: PayloadRequest) {
       showSocials: true,
     },
   });
+
+  return {
+    rolesEnsured: allRoles.docs.length,
+    createdUsers,
+    existingUsers,
+    homePageId: home.id,
+    createdHomePage,
+  };
 }
 
 async function isAuthenticatedAdmin(req: PayloadRequest): Promise<boolean> {

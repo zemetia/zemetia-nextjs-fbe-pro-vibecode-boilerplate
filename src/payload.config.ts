@@ -32,6 +32,7 @@ type R2Binding = R2StorageOptions['bucket'];
 interface ResolvedCloudflareEnv {
   d1: D1Binding;
   r2: R2Binding;
+  isWorkersRuntime: boolean;
   appUrl?: string;
   secret?: string;
 }
@@ -49,6 +50,7 @@ async function resolveCloudflareEnv(): Promise<ResolvedCloudflareEnv> {
       return {
         d1: cfEnv.D1,
         r2: cfEnv.R2 ?? ({} as R2Binding),
+        isWorkersRuntime: true,
         appUrl: cfEnv.NEXT_PUBLIC_APP_URL,
         secret: cfEnv.PAYLOAD_SECRET,
       };
@@ -58,7 +60,7 @@ async function resolveCloudflareEnv(): Promise<ResolvedCloudflareEnv> {
   }
 
   if (process.env['PAYLOAD_MIGRATING'] === 'true') {
-    return { d1: {} as D1Binding, r2: {} as R2Binding };
+    return { d1: {} as D1Binding, r2: {} as R2Binding, isWorkersRuntime: false };
   }
 
   // Local Node fallback backed by Miniflare D1 & R2 in `.cloudflare/state/v3`
@@ -74,10 +76,10 @@ async function resolveCloudflareEnv(): Promise<ResolvedCloudflareEnv> {
     workers: [
       {
         config: {
-          name: 'template-app-local',
+          name: 'template-app',
           compatibilityDate: '2026-12-03',
           env: {
-            D1: { type: 'd1', id: 'app-db-local', name: 'app-db' },
+            D1: { type: 'd1', name: 'app-db' },
             R2: { type: 'r2', name: 'app-media' },
           },
           manifest: {
@@ -96,6 +98,7 @@ async function resolveCloudflareEnv(): Promise<ResolvedCloudflareEnv> {
   return {
     d1: await mf.getD1Database('D1'),
     r2: await mf.getR2Bucket('R2'),
+    isWorkersRuntime: false,
   };
 }
 
@@ -107,6 +110,21 @@ const siteUrl = (/^https?:\/\//.test(rawSiteUrl) ? rawSiteUrl : `https://${rawSi
 );
 const resolvedSecret = cfEnv.secret || payloadSecret;
 
+const isLocalDevSite = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(siteUrl);
+const csrfOrigins = isLocalDevSite
+  ? Array.from(
+      new Set([
+        siteUrl,
+        'http://localhost:3000',
+        'http://localhost:3001',
+        'http://localhost:4173',
+        'http://127.0.0.1:3000',
+        'http://127.0.0.1:3001',
+        'http://127.0.0.1:4173',
+      ]),
+    )
+  : [siteUrl];
+
 type SeoDoc = {
   title?: string;
   name?: string;
@@ -117,6 +135,7 @@ type SeoDoc = {
 
 export default buildConfig({
   serverURL: siteUrl,
+  csrf: csrfOrigins,
   // Cloudflare Workers caps PBKDF2 at 100k iterations (Payload defaults to 600k).
   auth: { passwordHashIterations: 100000 },
   admin: {
@@ -200,7 +219,9 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: sqliteD1Adapter({
     binding: cfEnv.d1,
-    // Dev pushes the schema on the fly; production (Cloudflare Workers) runs these instead.
+    // workerd cannot load `drizzle-kit/api` via `require.resolve`, so disable dev schema push inside Workers.
+    push: !cfEnv.isWorkersRuntime,
+    // Dev (Node) pushes the schema on the fly; production (Cloudflare Workers) runs these instead.
     prodMigrations: migrations,
   }),
 });

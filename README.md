@@ -71,13 +71,50 @@ SEED_ADMIN_EMAIL=admin@example.com
 SEED_ADMIN_PASSWORD=change-me-strong-password
 ```
 
+### Database Migration & Seeding (Local D1)
+
+The local D1 (SQLite) and R2 state live in `.cloudflare/state/v3`. Before starting the server for the first time, run the D1 migration and seeder:
+
+```bash
+# 1. Apply committed D1 migrations
+npx payload migrate
+
+# 2. Idempotently seed default 4 RBAC roles, test accounts, Home page, and globals
+npm run seed:direct
+```
+
+You can also trigger seeding via HTTP on an empty site:
+
+```bash
+curl -X POST http://localhost:3000/api/seed \
+  -H "Authorization: Bearer $SEED_SECRET"
+```
+
+#### Seeded Accounts (Local Dev / `npm run seed:direct`)
+
+| Role          | Email                    | Password       | Status      | Notes                                                                 |
+| ------------- | ------------------------ | -------------- | ----------- | --------------------------------------------------------------------- |
+| `super-admin` | `admin@example.com`      | `Admin123!`    | `active`    | Full access (override via `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`) |
+| `admin`       | `admin-user@example.com` | `TestPass123!` | `active`    | Manages content, settings, and users; cannot edit roles               |
+| `editor`      | `editor@example.com`     | `TestPass123!` | `active`    | Creates/edits pages and own media; no access to Users/Roles/Audit     |
+| `viewer`      | `viewer@example.com`     | `TestPass123!` | `active`    | Read-only access to pages and media                                   |
+| `viewer`      | `suspended@example.com`  | `TestPass123!` | `suspended` | Blocked at login (`403`) for testing account lifecycle enforcement    |
+
+Set `SEED_TEST_USERS=false` in production so only the configured `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` account is created. Override non-admin test account passwords with `SEED_TEST_PASSWORD`.
+
 ### Commands
 
 ```bash
+# Local Development (Node 26+ recommended)
+npm run dev           # Next.js 16 + Turbopack (http://localhost:3000)
+npm run dev:vinext    # Vite + Cloudflare Workers dev (http://localhost:3001)
+npm run build:vinext && npm run start:vinext  # Local Workers production preview
+
 # Payload & Codegen
 npx payload generate:types
 npx payload generate:importmap
 PAYLOAD_MIGRATING=true npx payload migrate:create <name>
+npx payload migrate
 npm run seed:direct
 
 # Quality

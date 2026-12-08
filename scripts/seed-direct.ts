@@ -1,4 +1,5 @@
-// `npm run seed:direct` — seeds an empty site straight into the local Miniflare D1 database.
+// `npm run seed:direct` — idempotently seeds roles, test accounts, starter pages, and globals
+// straight into the local Miniflare D1 database.
 // Production mode stops the dev schema push and runs pending migrations.
 Object.assign(process.env, { NODE_ENV: 'production' });
 
@@ -13,15 +14,12 @@ const exit = async (code: number) => {
   process.exit(code);
 };
 
-const { totalDocs } = await payload.count({ collection: 'pages', overrideAccess: true });
-if (totalDocs > 0) {
-  console.error('Content already exists — seeding only runs on an empty site.');
-  await exit(1);
-}
-
 try {
-  await seed(payload, await createLocalReq({}, payload));
-  console.warn('Seeded.');
+  const includeTestUsers = process.env['SEED_TEST_USERS'] !== 'false';
+  const result = await seed(payload, await createLocalReq({}, payload), { includeTestUsers });
+  console.warn(
+    `Seeded D1 (roles=${result.rolesEnsured}, createdUsers=${result.createdUsers.length}, existingUsers=${result.existingUsers.length}, createdHomePage=${result.createdHomePage}).`,
+  );
   await exit(0);
 } catch (error) {
   console.error('Seeding failed:', error);
