@@ -129,6 +129,8 @@ export default buildConfig({
     },
     components: {
       graphics: { Logo: '/cms/admin/Brand#Logo', Icon: '/cms/admin/Brand#Icon' },
+      beforeLogin: ['/cms/admin/LoginHero#LoginHero'],
+      afterLogin: ['/cms/admin/LoginFooter#LoginFooter'],
       beforeDashboard: ['/cms/admin/Dashboard#Dashboard'],
       beforeNavLinks: ['/cms/admin/NavBrand#NavBrand'],
       afterNavLinks: ['/cms/admin/NavAccessLinks#NavAccessLinks'],

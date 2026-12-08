@@ -41,8 +41,10 @@ import { NavAccount as NavAccount_94606a60a4ac5bcc05c22ebf8c9234bf } from '../..
 import { Icon as Icon_30ebd91e9e497d4885819d35d826364a } from '../../../cms/admin/Brand'
 import { Logo as Logo_30ebd91e9e497d4885819d35d826364a } from '../../../cms/admin/Brand'
 import { HeaderActions as HeaderActions_977e40403fbb122fb176732cfdac11cf } from '../../../cms/admin/HeaderActions'
+import { LoginFooter as LoginFooter_fbd416d8195cd60426e0b89ee6ec7b03 } from '../../../cms/admin/LoginFooter'
 import { NavAccessLinks as NavAccessLinks_41d1ba4b7ed9102dbd8adbbc871f46b1 } from '../../../cms/admin/NavAccessLinks'
 import { Dashboard as Dashboard_bcc9457ef7c3b677576160df84c91a20 } from '../../../cms/admin/Dashboard'
+import { LoginHero as LoginHero_2784f63f2bf58d568f0b8fa8bab1952c } from '../../../cms/admin/LoginHero'
 import { NavBrand as NavBrand_a5dff4f2857a560d2ce54fe046743300 } from '../../../cms/admin/NavBrand'
 import { UserManagementView as UserManagementView_a5e918f215c9d5d97f1c6269c0bc81a9 } from '../../../cms/admin/views/UserManagementView'
 import { RbacManagementView as RbacManagementView_35801b0acc9bcfbbc72e137ce77a0bf5 } from '../../../cms/admin/views/RbacManagementView'
@@ -95,8 +97,10 @@ export const importMap = {
   "/cms/admin/Brand#Icon": Icon_30ebd91e9e497d4885819d35d826364a,
   "/cms/admin/Brand#Logo": Logo_30ebd91e9e497d4885819d35d826364a,
   "/cms/admin/HeaderActions#HeaderActions": HeaderActions_977e40403fbb122fb176732cfdac11cf,
+  "/cms/admin/LoginFooter#LoginFooter": LoginFooter_fbd416d8195cd60426e0b89ee6ec7b03,
   "/cms/admin/NavAccessLinks#NavAccessLinks": NavAccessLinks_41d1ba4b7ed9102dbd8adbbc871f46b1,
   "/cms/admin/Dashboard#Dashboard": Dashboard_bcc9457ef7c3b677576160df84c91a20,
+  "/cms/admin/LoginHero#LoginHero": LoginHero_2784f63f2bf58d568f0b8fa8bab1952c,
   "/cms/admin/NavBrand#NavBrand": NavBrand_a5dff4f2857a560d2ce54fe046743300,
   "/cms/admin/views/UserManagementView#UserManagementView": UserManagementView_a5e918f215c9d5d97f1c6269c0bc81a9,
   "/cms/admin/views/RbacManagementView#RbacManagementView": RbacManagementView_35801b0acc9bcfbbc72e137ce77a0bf5,

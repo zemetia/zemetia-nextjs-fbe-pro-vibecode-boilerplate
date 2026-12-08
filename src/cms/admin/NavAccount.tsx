@@ -1,6 +1,7 @@
 'use client';
 
 import { useAuth, useConfig } from '@payloadcms/ui';
+import { LogOut } from 'lucide-react';
 
 type AdminUser = {
   name?: string | null;
@@ -28,10 +29,7 @@ const formatRoleLabel = (role: AdminUser['role']): string => {
     .join(' ');
 };
 
-/**
- * Bottom of the sidebar — replaces Payload's bare logout icon (`admin.components.logout.Button`)
- * with an account row: initials, name + dynamic role, and a clear "Log out" button.
- */
+/** Bottom sidebar profile card matching the ArchaDev user card + compact logout action. */
 export function NavAccount() {
   const { user } = useAuth<AdminUser>();
   const {
@@ -57,19 +55,13 @@ export function NavAccount() {
         </span>
         <span className="za-account__role">{role}</span>
       </span>
-      <a className="za-account__logout" href={`${admin}${logout}`} title="Log out">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-        </svg>
-        <span className="za-account__logout-label">Log out</span>
+      <a
+        className="za-account__logout"
+        href={`${admin}${logout}`}
+        title="Log out"
+        aria-label="Log out"
+      >
+        <LogOut strokeWidth={1.75} aria-hidden="true" />
       </a>
     </div>
   );

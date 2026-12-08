@@ -1,22 +1,20 @@
-import { Link } from '@payloadcms/ui';
 import type { Payload, TypedUser, Where } from 'payload';
 
 import { resolveActorByUserId } from '@/lib/authz/actor';
 import { getAuthzCaller } from '@/lib/authz/guards';
 import { canAccess, scopeWhere } from '@/lib/authz/resolve';
 
+import {
+  DashboardClient,
+  type DashboardAction,
+  type DashboardActivityPoint,
+  type DashboardBreakdownItem,
+  type DashboardRecentAudit,
+  type DashboardRecentPage,
+} from './DashboardClient';
 import { SeedButton } from './SeedButton';
 
 type Props = { payload: Payload; user?: TypedUser | null };
-
-type Recent = {
-  id: string | number;
-  title: string;
-  href: string;
-  kind: string;
-  status?: string | null;
-  updatedAt: string;
-};
 
 const timeAgo = (iso: string): string => {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -32,6 +30,28 @@ const greeting = (): string => {
   if (h < 11) return 'Good morning';
   if (h < 17) return 'Good afternoon';
   return 'Good evening';
+};
+
+const buildDayBuckets = (pageDates: string[], auditDates: string[]): DashboardActivityPoint[] => {
+  const days: { key: string; label: string; contentCount: number; auditCount: number }[] = [];
+  const now = new Date();
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - offset);
+    const key = d.toISOString().slice(0, 10);
+    const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    days.push({ key, label, contentCount: 0, auditCount: 0 });
+  }
+  const byKey = new Map(days.map((d) => [d.key, d]));
+  for (const iso of pageDates) {
+    const bucket = byKey.get(iso.slice(0, 10));
+    if (bucket) bucket.contentCount += 1;
+  }
+  for (const iso of auditDates) {
+    const bucket = byKey.get(iso.slice(0, 10));
+    if (bucket) bucket.auditCount += 1;
+  }
+  return days.map(({ label, contentCount, auditCount }) => ({ label, contentCount, auditCount }));
 };
 
 export async function Dashboard({ payload, user }: Props) {
@@ -57,7 +77,17 @@ export async function Dashboard({ payload, user }: Props) {
     return typeof pageScope === 'object' ? { and: [statusFilter, pageScope] } : statusFilter;
   };
 
-  const [published, drafts, media, usersCount, rolesCount, home, recentPages] = await Promise.all([
+  const [
+    published,
+    drafts,
+    media,
+    usersCount,
+    rolesCount,
+    auditCount,
+    home,
+    recentPages,
+    recentAudits,
+  ] = await Promise.all([
     canViewPages
       ? payload.count({ collection: 'pages', where: pageWhere('published') })
       : Promise.resolve({ totalDocs: 0 }),
@@ -72,6 +102,9 @@ export async function Dashboard({ payload, user }: Props) {
       : Promise.resolve({ totalDocs: 0 }),
     canViewUsers ? payload.count({ collection: 'users' }) : Promise.resolve({ totalDocs: 0 }),
     canViewRoles ? payload.count({ collection: 'roles' }) : Promise.resolve({ totalDocs: 0 }),
+    canViewAuditLogs
+      ? payload.count({ collection: 'audit-logs' })
+      : Promise.resolve({ totalDocs: 0 }),
     canViewPages
       ? payload.find({
           collection: 'pages',
@@ -89,50 +122,69 @@ export async function Dashboard({ payload, user }: Props) {
           collection: 'pages',
           ...(typeof pageScope === 'object' ? { where: pageScope as Where } : {}),
           sort: '-updatedAt',
-          limit: 5,
+          limit: 20,
           depth: 0,
           draft: true,
           select: { title: true, updatedAt: true, _status: true },
         })
       : Promise.resolve({ docs: [] }),
+    canViewAuditLogs
+      ? payload.find({
+          collection: 'audit-logs',
+          sort: '-createdAt',
+          limit: 20,
+          depth: 0,
+        })
+      : Promise.resolve({ docs: [] }),
   ]);
 
   const homeId = home.docs[0]?.id;
-  const recent: Recent[] = recentPages.docs.map((d) => ({
+  const recentPageRows: DashboardRecentPage[] = recentPages.docs.slice(0, 6).map((d) => ({
     id: d.id,
     title: d.title,
     href: `/admin/collections/pages/${d.id}`,
-    kind: 'Page',
-    status: d._status,
-    updatedAt: d.updatedAt,
+    collectionLabel: 'Pages',
+    status: d._status === 'draft' ? 'draft' : 'published',
+    updatedLabel: timeAgo(d.updatedAt),
   }));
 
-  const stats = [
+  const recentAuditRows: DashboardRecentAudit[] = recentAudits.docs.slice(0, 6).map((a) => ({
+    id: a.id,
+    action: a.action,
+    actorEmail: a.actorEmail,
+    summary: a.summary,
+    targetLabel: `${a.targetType}#${a.targetId}`,
+    timeLabel: timeAgo(a.createdAt),
+  }));
+
+  const rawBreakdown: Omit<DashboardBreakdownItem, 'pct'>[] = [
     ...(canViewPages
       ? [
           {
-            label: 'Published pages',
-            value: published.totalDocs,
-            href: '/admin/collections/pages?where[_status][equals]=published',
-          },
-          {
-            label: 'Drafts in progress',
-            value: drafts.totalDocs,
-            href: '/admin/collections/pages?where[_status][equals]=draft',
-            tone: drafts.totalDocs > 0 ? ('warn' as const) : undefined,
+            label: 'Pages',
+            count: published.totalDocs + drafts.totalDocs,
+            href: '/admin/collections/pages',
           },
         ]
       : []),
     ...(canViewMedia
-      ? [{ label: 'Media files', value: media.totalDocs, href: '/admin/collections/media' }]
+      ? [{ label: 'Media R2', count: media.totalDocs, href: '/admin/collections/media' }]
       : []),
     ...(canViewUsers
-      ? [{ label: 'Users', value: usersCount.totalDocs, href: '/admin/user-management' }]
+      ? [{ label: 'Users', count: usersCount.totalDocs, href: '/admin/user-management' }]
       : []),
-    ...(canViewRoles ? [{ label: 'Roles', value: rolesCount.totalDocs, href: '/admin/rbac' }] : []),
+    ...(canViewRoles ? [{ label: 'Roles', count: rolesCount.totalDocs, href: '/admin/rbac' }] : []),
+    ...(canViewAuditLogs
+      ? [{ label: 'Audit Logs', count: auditCount.totalDocs, href: '/admin/audit-logs' }]
+      : []),
   ];
+  const totalRecords = rawBreakdown.reduce((sum, item) => sum + item.count, 0);
+  const breakdown: DashboardBreakdownItem[] = rawBreakdown.map((item) => ({
+    ...item,
+    pct: totalRecords > 0 ? Math.round((item.count / totalRecords) * 100) : 0,
+  }));
 
-  const actions = [
+  const actions: DashboardAction[] = [
     ...(canViewPages && (homeId || canCreatePages)
       ? [
           {
@@ -168,83 +220,43 @@ export async function Dashboard({ payload, user }: Props) {
   const firstName =
     actor?.name?.trim().split(' ')[0] ??
     (user && 'name' in user && typeof user.name === 'string' ? user.name.split(' ')[0] : undefined);
-  const roleLabel = actor?.role?.name;
+
+  const activity = buildDayBuckets(
+    recentPages.docs.map((d) => d.updatedAt),
+    recentAudits.docs.map((a) => a.createdAt),
+  );
 
   return (
-    <section className="za-dash">
-      <header className="za-dash__hero">
-        <div>
-          <p className="za-dash__eyebrow">
-            Content &amp; Access Studio{roleLabel ? ` · ${roleLabel}` : ''}
-          </p>
-          <h1 className="za-dash__title">
-            {greeting()}
-            {firstName ? `, ${firstName}` : ''}.
-          </h1>
-          <p className="za-dash__lead">
-            Build pages from reusable blocks, manage media in R2, and govern role-based access.
-          </p>
-        </div>
-        <a className="za-dash__site" href="/" target="_blank" rel="noopener noreferrer">
-          Open website ↗
-        </a>
-      </header>
-
-      {canCreatePages && published.totalDocs + drafts.totalDocs === 0 && <SeedButton />}
-
-      {stats.length > 0 && (
-        <div className="za-dash__stats">
-          {stats.map((s) => (
-            <Link key={s.label} href={s.href} className="za-stat" data-tone={s.tone}>
-              <span className="za-stat__value">{s.value}</span>
-              <span className="za-stat__label">{s.label}</span>
-            </Link>
-          ))}
+    <section>
+      {canCreatePages && published.totalDocs + drafts.totalDocs === 0 && (
+        <div style={{ marginBottom: '20px' }}>
+          <SeedButton />
         </div>
       )}
-
-      <div className="za-dash__grid">
-        <div className="za-panel">
-          <h2 className="za-panel__title">Quick actions</h2>
-          {actions.length === 0 ? (
-            <p className="za-empty">No quick actions available for your current role.</p>
-          ) : (
-            <div className="za-actions">
-              {actions.map((a) => (
-                <Link key={a.label} href={a.href} className="za-action">
-                  <span className="za-action__label">{a.label}</span>
-                  <span className="za-action__hint">{a.hint}</span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {canViewPages && (
-          <div className="za-panel">
-            <h2 className="za-panel__title">Recently edited</h2>
-            {recent.length === 0 ? (
-              <p className="za-empty">Nothing yet — start with the homepage.</p>
-            ) : (
-              <ul className="za-recent">
-                {recent.map((r) => (
-                  <li key={`${r.kind}-${r.id}`}>
-                    <Link href={r.href} className="za-recent__row">
-                      <span className="za-recent__title">{r.title}</span>
-                      <span className="za-recent__meta">
-                        <span className="za-pill" data-status={r.status ?? 'published'}>
-                          {r.status === 'draft' ? 'Draft' : 'Live'}
-                        </span>
-                        {r.kind} · {timeAgo(r.updatedAt)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </div>
+      <DashboardClient
+        data={{
+          greetingText: greeting(),
+          ...(firstName ? { firstName } : {}),
+          ...(actor?.role?.name ? { roleLabel: actor.role.name } : {}),
+          canViewPages,
+          canCreatePages,
+          canViewMedia,
+          canViewUsers,
+          canViewRoles,
+          canViewAuditLogs,
+          publishedCount: published.totalDocs,
+          draftsCount: drafts.totalDocs,
+          mediaCount: media.totalDocs,
+          usersCount: usersCount.totalDocs,
+          rolesCount: rolesCount.totalDocs,
+          auditCount: auditCount.totalDocs,
+          actions,
+          recentPages: recentPageRows,
+          recentAudits: recentAuditRows,
+          breakdown,
+          activity,
+        }}
+      />
     </section>
   );
 }

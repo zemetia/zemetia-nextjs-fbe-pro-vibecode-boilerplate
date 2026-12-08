@@ -38,13 +38,13 @@ export function AdminAccessDenied({
   return (
     <section className="za-view">
       <div className="za-denied">
-        <p className="za-dash__eyebrow">Access Restricted</p>
+        <span className="za-badge-pill za-badge-pill--warn">Access Restricted</span>
         <h1 className="za-denied__title">You cannot view {resourceLabel}</h1>
         <p className="za-denied__lead">
           Your current role does not include permission for this section. Ask a Super Admin to
           update your role policy if you need access.
         </p>
-        <Link href={backHref} className="za-dash__site" prefetch={false}>
+        <Link href={backHref} className="za-btn za-btn--primary" prefetch={false}>
           Back to studio
         </Link>
       </div>
@@ -64,13 +64,15 @@ export function AdminViewHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="za-view__header">
+    <div className="za-page-head">
       <div>
-        <p className="za-dash__eyebrow">{eyebrow}</p>
-        <h1 className="za-view__title">{title}</h1>
-        <p className="za-view__lead">{description}</p>
+        <span className="za-badge-pill" style={{ marginBottom: '6px' }}>
+          {eyebrow}
+        </span>
+        <h1 className="za-page-head__title">{title}</h1>
+        <p className="za-panel__subtitle">{description}</p>
       </div>
-      {actions && <div className="za-view__actions">{actions}</div>}
-    </header>
+      {actions && <div className="za-page-head__actions">{actions}</div>}
+    </div>
   );
 }
