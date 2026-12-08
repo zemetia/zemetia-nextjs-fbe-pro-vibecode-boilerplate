@@ -17,7 +17,7 @@ export function GalleryBlock({ block }: { block: GalleryBlockVO }) {
           <figure
             key={`${image.url}-${i}`}
             className={cn(
-              'relative overflow-hidden rounded-2xl',
+              'border-border bg-card relative overflow-hidden rounded-2xl border',
               i % 5 === 0 && 'col-span-2 row-span-2',
             )}
           >

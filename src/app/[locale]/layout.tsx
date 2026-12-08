@@ -7,7 +7,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { appUrl } from '@/config/app-url';
 import { routing } from '@/i18n/routing';
 import type { Locale } from '@/i18n/routing';
-import { Toaster } from '@/components/ui/Sonner';
+import { Toaster } from '@/components/ui/sonner';
 import { PostHogProvider } from '@/providers';
 
 import '../globals.css';
@@ -61,7 +61,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html
       lang={locale}
-      className={`${outfit.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${outfit.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body>

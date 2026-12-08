@@ -1,4 +1,5 @@
 import { isLocalizedSitePath } from '@/components/cms/CmsLink';
+import { Separator } from '@/components/ui/separator';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import type { LinkVO, NavigationVO, SiteSettingsVO } from '@/types/value-objects';
@@ -16,7 +17,7 @@ const STARTER_LINKS = [
   { label: 'Tailwind CSS', href: 'https://tailwindcss.com' },
 ] as const;
 
-const linkClass = 'text-foreground-subtle hover:text-foreground text-sm transition-colors';
+const linkClass = 'text-muted-foreground hover:text-foreground text-sm transition-colors';
 
 function FooterLink({ link }: { link: LinkVO }) {
   const target = link.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {};
@@ -42,9 +43,9 @@ export function Footer({ className, navigation, settings }: FooterProps) {
 
   if (!hasCmsContent) {
     return (
-      <footer className={cn('border-border/50 bg-surface border-t', className)}>
+      <footer className={cn('border-border/60 bg-surface border-t', className)}>
         <div className="container-page flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
-          <p className="text-foreground-subtle text-sm">
+          <p className="text-muted-foreground text-sm">
             © {year} {settings?.siteName || 'NextTemplate'}. Built with{' '}
             <span className="text-primary">♥</span>
           </p>
@@ -73,18 +74,18 @@ export function Footer({ className, navigation, settings }: FooterProps) {
   const copyright = navigation?.copyright || siteName;
 
   return (
-    <footer className={cn('border-border/50 bg-surface border-t', className)}>
+    <footer className={cn('border-border/60 bg-surface border-t', className)}>
       <div className="container-page py-12">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))]">
-          <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-[1.5fr_repeat(3,minmax(0,1fr))] md:gap-10">
+          <div className="space-y-3 sm:col-span-2 md:col-span-1">
             <Link href="/" className="text-foreground text-base font-bold tracking-tight">
               {siteName}
             </Link>
             {blurb && (
-              <p className="text-foreground-muted max-w-sm text-sm leading-relaxed">{blurb}</p>
+              <p className="text-muted-foreground max-w-sm text-sm leading-relaxed">{blurb}</p>
             )}
             {settings?.contactEmail && (
-              <p className="text-foreground-subtle text-sm">
+              <p className="text-muted-foreground text-sm">
                 <a href={`mailto:${settings.contactEmail}`} className="hover:text-foreground">
                   {settings.contactEmail}
                 </a>
@@ -97,7 +98,7 @@ export function Footer({ className, navigation, settings }: FooterProps) {
               <h2 className="text-foreground text-xs font-semibold tracking-wider uppercase">
                 {col.heading}
               </h2>
-              <ul className="space-y-2">
+              <ul className="space-y-2.5">
                 {col.links.map((link, linkIdx) => (
                   <li key={`${link.href}-${linkIdx}`}>
                     <FooterLink link={link} />
@@ -108,8 +109,10 @@ export function Footer({ className, navigation, settings }: FooterProps) {
           ))}
         </div>
 
-        <div className="border-border/50 mt-10 flex flex-col items-center justify-between gap-4 border-t pt-6 sm:flex-row">
-          <p className="text-foreground-subtle text-sm">
+        <Separator className="my-8" />
+
+        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <p className="text-muted-foreground text-sm">
             © {year} {copyright}
           </p>
 
@@ -133,3 +136,5 @@ export function Footer({ className, navigation, settings }: FooterProps) {
     </footer>
   );
 }
+
+Footer.displayName = 'Footer';

@@ -4,9 +4,10 @@ import { getTranslations } from 'next-intl/server';
 import { CmsPage, cmsMetadata } from '@/components/cms/CmsPage';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
-import { Badge } from '@/components/ui/Badge';
-import { buttonVariants } from '@/components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import { Typography } from '@/components/ui/Typography';
 import { Link } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
@@ -21,6 +22,7 @@ const STACK_ITEMS = [
   'vinext',
   'TypeScript 6',
   'Tailwind v4',
+  'shadcn/ui',
   'next-intl',
 ] as const;
 
@@ -41,7 +43,7 @@ async function StarterFallback({ locale }: { locale: Locale }) {
 
   const features = [
     { key: 'i18n', badge: 'next-intl v4' },
-    { key: 'components', badge: 'CVA + Tailwind' },
+    { key: 'components', badge: 'shadcn/ui + CVA' },
     { key: 'storybook', badge: 'Storybook 11' },
     { key: 'services', badge: 'DTO -> VO' },
     { key: 'testing', badge: 'Vitest + RTL' },
@@ -50,54 +52,55 @@ async function StarterFallback({ locale }: { locale: Locale }) {
 
   return (
     <main>
-      <section className="container-page relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center py-24 text-center">
-        <Badge variant="secondary" className="mb-6">
-          {t('hero.badge')}
-        </Badge>
+      <section className="relative overflow-hidden">
+        <div className="container-page relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center py-20 text-center md:py-24">
+          <Badge variant="secondary" className="mb-6">
+            {t('hero.badge')}
+          </Badge>
 
-        <Typography
-          variant="h1"
-          className="from-foreground to-foreground-muted mb-6 max-w-3xl bg-gradient-to-b bg-clip-text text-balance text-transparent"
-          style={{ whiteSpace: 'pre-line' }}
-        >
-          {t('hero.title')}
-        </Typography>
-
-        <Typography variant="lead" className="text-foreground-muted mb-10 max-w-xl">
-          {t('hero.description')}
-        </Typography>
-
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          {/* The admin is a separate root layout — this must be a full page load, not client navigation. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/admin" className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}>
-            Open CMS Admin
-          </a>
-          <Link
-            href="/about"
-            className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'rounded-full')}
+          <Typography
+            variant="h1"
+            className="from-foreground to-muted-foreground mb-6 max-w-3xl bg-gradient-to-b bg-clip-text text-3xl text-balance text-transparent sm:text-4xl lg:text-5xl"
+            style={{ whiteSpace: 'pre-line' }}
           >
-            {t('hero.ctaSecondary')}
-          </Link>
+            {t('hero.title')}
+          </Typography>
+
+          <Typography variant="lead" className="text-muted-foreground mb-10 max-w-xl">
+            {t('hero.description')}
+          </Typography>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            {/* The admin is a separate root layout — this must be a full page load, not client navigation. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/admin" className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}>
+              Open CMS Admin
+            </a>
+            <Link
+              href="/about"
+              className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'rounded-full')}
+            >
+              {t('hero.ctaSecondary')}
+            </Link>
+          </div>
         </div>
 
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
-          <div
-            className="absolute top-1/3 left-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-10 blur-3xl"
-            style={{ background: 'var(--color-primary)' }}
-          />
+          <div className="bg-primary absolute top-1/3 left-1/2 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-10 blur-3xl md:size-[600px]" />
         </div>
       </section>
 
-      <section className="container-page py-24">
+      <Separator />
+
+      <section className="container-page py-20 md:py-24">
         <div className="mb-12 text-center">
           <Typography variant="h2" className="mb-3">
             {t('features.heading')}
           </Typography>
-          <Typography variant="lead" className="text-foreground-muted">
+          <Typography variant="lead" className="text-muted-foreground">
             {t('features.subheading')}
           </Typography>
         </div>
@@ -119,17 +122,18 @@ async function StarterFallback({ locale }: { locale: Locale }) {
       </section>
 
       <section className="container-page pb-24">
-        <Typography variant="h3" className="text-foreground-muted mb-8 text-center">
+        <Typography variant="h3" className="text-muted-foreground mb-8 text-center">
           {t('stack.heading')}
         </Typography>
         <div className="flex flex-wrap justify-center gap-3">
           {STACK_ITEMS.map((label) => (
-            <span
+            <Badge
               key={label}
-              className="border-border bg-surface text-foreground rounded-full border px-4 py-1.5 font-mono text-sm font-medium"
+              variant="outline"
+              className="bg-surface px-4 py-1.5 font-mono text-sm font-medium"
             >
               {label}
-            </span>
+            </Badge>
           ))}
         </div>
       </section>

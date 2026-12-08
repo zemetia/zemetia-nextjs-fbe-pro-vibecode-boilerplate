@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/cn';
 import type { PageBlockVO } from '@/types/value-objects';
 
@@ -12,20 +13,23 @@ export function HeroBlock({ block, isFirst }: { block: HeroBlockVO; isFirst: boo
   const copy = (
     <>
       {block.eyebrow && (
-        <p className="text-primary mb-5 text-xs font-semibold tracking-[0.2em] uppercase">
+        <Badge
+          variant="secondary"
+          className="border-border bg-secondary/80 text-primary mb-5 border px-3 py-1 text-xs font-semibold tracking-[0.14em] uppercase"
+        >
           {block.eyebrow}
-        </p>
+        </Badge>
       )}
-      <Heading className="text-foreground text-4xl leading-[1.06] font-semibold tracking-tight text-balance md:text-6xl">
+      <Heading className="text-foreground text-3xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
         {block.heading}
       </Heading>
       {block.subheading && (
-        <p className="text-foreground-muted mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
+        <p className="text-muted-foreground mt-6 max-w-xl text-base leading-relaxed sm:text-lg md:text-xl">
           {block.subheading}
         </p>
       )}
       {block.links.length > 0 && (
-        <div className="mt-9 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap gap-3 sm:mt-9">
           {block.links.map((l, i) => (
             <CmsLink key={`${l.href}-${l.label}-${i}`} link={l} />
           ))}
@@ -42,7 +46,7 @@ export function HeroBlock({ block, isFirst }: { block: HeroBlockVO; isFirst: boo
           aria-hidden="true"
           className="from-background via-background/70 to-background/10 absolute inset-0 -z-10 bg-gradient-to-t"
         />
-        <div className="container-page pt-36 pb-16 md:pb-24">
+        <div className="container-page pt-32 pb-14 md:pt-36 md:pb-24">
           <div className="max-w-3xl">{copy}</div>
         </div>
       </section>
@@ -54,9 +58,9 @@ export function HeroBlock({ block, isFirst }: { block: HeroBlockVO; isFirst: boo
       <section className="border-border/60 relative overflow-hidden border-b">
         <div
           aria-hidden="true"
-          className="bg-primary-subtle pointer-events-none absolute -top-40 -right-40 size-[520px] rounded-full blur-3xl"
+          className="bg-primary-subtle pointer-events-none absolute -top-40 -right-40 size-[420px] rounded-full blur-3xl md:size-[520px]"
         />
-        <div className="container-page relative py-20 md:py-28">
+        <div className="container-page relative py-16 sm:py-20 md:py-28">
           <div className="max-w-3xl">{copy}</div>
         </div>
       </section>
@@ -64,9 +68,9 @@ export function HeroBlock({ block, isFirst }: { block: HeroBlockVO; isFirst: boo
   }
 
   return (
-    <section className="container-page grid items-center gap-12 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+    <section className="container-page grid items-center gap-10 py-14 md:gap-12 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
       <div className={cn('order-2 lg:order-1')}>{copy}</div>
-      <div className="border-border relative order-1 aspect-[4/5] overflow-hidden rounded-[2rem] border lg:order-2">
+      <div className="border-border bg-card relative order-1 aspect-[4/5] overflow-hidden rounded-3xl border shadow-sm lg:order-2">
         <CmsImage image={block.image} sizes="(min-width: 1024px) 45vw, 100vw" priority={isFirst} />
       </div>
     </section>

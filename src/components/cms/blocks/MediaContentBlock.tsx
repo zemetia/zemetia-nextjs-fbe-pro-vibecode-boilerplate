@@ -13,7 +13,7 @@ export function MediaContentBlock({ block }: { block: MediaContentBlockVO }) {
     <section className="container-page grid items-center gap-10 py-16 md:grid-cols-2 md:gap-16 md:py-24">
       <div
         className={cn(
-          'border-border relative aspect-[5/4] overflow-hidden rounded-[2rem] border',
+          'border-border bg-card relative aspect-[5/4] overflow-hidden rounded-3xl border shadow-sm',
           block.imagePosition === 'right' && 'md:order-2',
         )}
       >

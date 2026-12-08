@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs';
 
-import { Badge } from '../Badge';
-import { Button } from '../Button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './Card';
+import { Badge } from './badge';
+import { Button } from './button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './card';
 
 const meta = {
   title: 'UI/Card',
@@ -22,7 +22,7 @@ export const Default: Story = {
         <CardDescription>A description of what this card contains.</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-foreground-muted text-sm">Card body content goes here.</p>
+        <p className="text-muted-foreground text-sm">Card body content goes here.</p>
       </CardContent>
     </Card>
   ),
@@ -36,7 +36,7 @@ export const WithFooter: Story = {
         <CardDescription>This action cannot be undone.</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-foreground-muted text-sm">
+        <p className="text-muted-foreground text-sm">
           Are you sure you want to delete this resource?
         </p>
       </CardContent>
@@ -57,7 +57,7 @@ export const WithBadge: Story = {
     <Card className="w-72">
       <CardHeader>
         <Badge variant="outline" className="mb-1 w-fit">
-          next-intl v3
+          next-intl v4
         </Badge>
         <CardTitle>Internationalization</CardTitle>
         <CardDescription>Type-safe i18n with server and client support.</CardDescription>

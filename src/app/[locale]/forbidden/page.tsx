@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { buttonVariants } from '@/components/ui/Button';
+import { buttonVariants } from '@/components/ui/button';
 import { Typography } from '@/components/ui/Typography';
 import { getAuthzCaller } from '@/lib/authz/guards';
 import { getLandingPath } from '@/lib/authz/resolve';
@@ -21,7 +21,7 @@ export default async function ForbiddenPage() {
       <Typography variant="h1" className="mb-4">
         Access Denied
       </Typography>
-      <Typography variant="lead" className="text-foreground-muted mb-8 max-w-md">
+      <Typography variant="lead" className="text-muted-foreground mb-8 max-w-md">
         Your role does not grant permission to view this area. Contact an administrator if you need
         access.
       </Typography>

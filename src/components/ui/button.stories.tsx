@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs';
 import { fn } from 'storybook/test';
 
-import { Button } from './Button';
+import { Button } from './button';
 
 const meta = {
   title: 'UI/Button',
@@ -11,24 +11,22 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'],
+      options: ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'],
     },
     size: {
       control: 'select',
-      options: ['xs', 'sm', 'md', 'lg', 'xl', 'icon', 'icon-sm', 'icon-lg'],
+      options: ['xs', 'sm', 'default', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'],
     },
-    isLoading: { control: 'boolean' },
     disabled: { control: 'boolean' },
-    fullWidth: { control: 'boolean' },
   },
 } satisfies Meta<typeof Button>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
+export const Default: Story = {
   args: {
-    variant: 'primary',
+    variant: 'default',
     children: 'Get Started',
   },
 };
@@ -61,42 +59,16 @@ export const Destructive: Story = {
   },
 };
 
-export const Loading: Story = {
-  args: {
-    isLoading: true,
-    children: 'Saving...',
-  },
-};
-
-export const Disabled: Story = {
-  args: {
-    disabled: true,
-    children: 'Unavailable',
-  },
-};
-
 export const AllVariants: Story = {
   render: () => (
     <div className="flex flex-wrap gap-3">
-      {(['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
+      {(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
         (variant) => (
           <Button key={variant} variant={variant}>
             {variant.charAt(0).toUpperCase() + variant.slice(1)}
           </Button>
         ),
       )}
-    </div>
-  ),
-};
-
-export const AllSizes: Story = {
-  render: () => (
-    <div className="flex flex-wrap items-center gap-3">
-      {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
-        <Button key={size} size={size}>
-          Size {size}
-        </Button>
-      ))}
     </div>
   ),
 };
