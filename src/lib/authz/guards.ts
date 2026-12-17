@@ -6,7 +6,7 @@ import { getPayload, type Payload, type PayloadRequest } from 'payload';
 import { cache } from 'react';
 import type { z } from 'zod';
 
-import { resolveActorByUserId } from './actor';
+import { actorFromSessionUser, resolveActorByUserId } from './actor';
 import { hasOtherActiveSuperAdmin } from './invariants';
 import { canAccess, getLandingPath, isPermissionSubset, resolvePermission } from './resolve';
 import type { AuthzAction, AuthzActor, AuthzRole, PermissionMatrix, ScopeMode } from './types';
@@ -53,14 +53,15 @@ export class ValidationError extends AuthzError {
 
 /**
  * Per-request cached caller resolution (React `cache` — never cross-request).
- * Always reads live `user` and `role` from D1 so role/status updates apply immediately.
+ * Reads the live user + populated role from D1 once per request, so role/status updates apply immediately.
  */
 export const getAuthzCaller = cache(async (): Promise<AuthzActor | null> => {
   const hdrs = await headers();
   const payload = await getPayload({ config });
   const { user } = await payload.auth({ headers: hdrs });
   if (!user) return null;
-  return resolveActorByUserId(payload, user.id);
+  // `payload.auth` already loaded the user with its role populated (auth depth 1): reuse it.
+  return actorFromSessionUser(user) ?? resolveActorByUserId(payload, user.id);
 });
 
 // ─── Layer 1: Page Guards ──────────────────────────────────────────────────────

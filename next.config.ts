@@ -3,11 +3,15 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import { withPayload } from '@payloadcms/next/withPayload';
 
+import { cacheHeaderRules } from './src/config/cache-policy';
+import { routing } from './src/i18n/routing';
+
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
   serverExternalPackages: ['miniflare', 'workerd'],
+  headers: async () => cacheHeaderRules(routing.locales),
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [],

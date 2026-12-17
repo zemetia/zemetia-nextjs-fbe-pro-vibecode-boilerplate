@@ -41,6 +41,7 @@
 - **Request, i18n, SEO & Quality**:
   - `src/middleware.ts` + `src/proxy/*` (tiered rate limiting, security headers, `next-intl` `localePrefix: 'always'`).
   - `buildMetadata()`, `<StructuredData>`, dynamic `sitemap.xml`, `robots.txt`, and `/llms.txt`.
+  - Edge performance, Turnstile admin login and caching: see [docs/blueprint/EDGE_PERFORMANCE.md](docs/blueprint/EDGE_PERFORMANCE.md) (env: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `PAYLOAD_BOOT_MIGRATIONS`).
 
 ---
 

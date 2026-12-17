@@ -53,3 +53,5 @@
 <!-- Format: `[YYYY-MM-DD] insight` -->
 
 - [2026-06-06] Developer explicitly designed a two-tier learning system: THIS.md for general knowledge, LEARN.md for corrections — treat both as first-class project docs
+- [2026-12-17] Worker RAM/bundle, Turnstile and caching decisions live in `docs/blueprint/EDGE_PERFORMANCE.md`; fortuna-keramik and calanande must stay aligned with it (same Vite stubs, same `cache-policy.ts`, same Turnstile env names)
+- [2026-12-17] Full `vite build` takes ~30 min on the dev machine; batch changes before building and measure bundle size from `.cloudflare/output/v1/workers/default/bundle` (raw + gzip)

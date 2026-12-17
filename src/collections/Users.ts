@@ -4,6 +4,7 @@ import { payloadAccess, payloadFieldAccess } from '../cms/access';
 import { resolveActorFromRequest } from '../lib/authz/actor';
 import { ensureDefaultRoles, hasOtherActiveSuperAdmin } from '../lib/authz/invariants';
 import { scopeWhere } from '../lib/authz/resolve';
+import { requireTurnstileOnLogin } from '../lib/turnstile/hook';
 
 const extractRoleId = (value: unknown): number | null => {
   if (typeof value === 'number') return value;
@@ -51,6 +52,8 @@ export const Users: CollectionConfig = {
     delete: payloadAccess('users', 'delete'),
   },
   hooks: {
+    // Cloudflare Turnstile gate: runs before the user lookup and password check.
+    beforeOperation: [requireTurnstileOnLogin],
     beforeLogin: [
       ({ user }) => {
         const status = (user as { status?: string }).status;

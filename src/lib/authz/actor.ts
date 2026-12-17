@@ -75,7 +75,12 @@ export async function resolveActorFromRequest(req: PayloadRequest): Promise<Auth
   const cached = ctx?.[REQ_ACTOR_KEY] as Promise<AuthzActor | null> | undefined;
   if (cached) return cached;
 
-  const promise = resolveActorByUserId(req.payload, req.user.id, req);
+  // `req.user` was just loaded from D1 by Payload's auth (depth 1, role populated), so it is as
+  // fresh as a second lookup would be. Only fall back to the DB when the role isn't populated.
+  const fromSession = actorFromSessionUser(req.user);
+  const promise = fromSession
+    ? Promise.resolve(fromSession)
+    : resolveActorByUserId(req.payload, req.user.id, req);
   if (ctx) ctx[REQ_ACTOR_KEY] = promise;
   return promise;
 }

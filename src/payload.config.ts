@@ -21,6 +21,7 @@ import { Pages } from './collections/Pages';
 import { Roles } from './collections/Roles';
 import { Users } from './collections/Users';
 import { appUrl } from './config/app-url';
+import { resolveProdMigrations } from './lib/db/pending-migrations';
 import { migrations } from './migrations';
 
 const filename = fileURLToPath(import.meta.url);
@@ -110,6 +111,14 @@ const siteUrl = (/^https?:\/\//.test(rawSiteUrl) ? rawSiteUrl : `https://${rawSi
 );
 const resolvedSecret = cfEnv.secret || payloadSecret;
 
+// Workers only (Node/dev pushes the schema itself): skip Payload's per-cold-start migration pass when nothing is pending.
+const prodMigrations = cfEnv.isWorkersRuntime
+  ? await resolveProdMigrations(
+      migrations,
+      cfEnv.d1 as unknown as Parameters<typeof resolveProdMigrations>[1],
+    )
+  : migrations;
+
 const isLocalDevSite = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(siteUrl);
 const csrfOrigins = isLocalDevSite
   ? Array.from(
@@ -143,12 +152,14 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     theme: 'all',
     meta: {
+      // Skips the dynamic OG image route (@vercel/og + WASM) for admin pages.
+      defaultOGImageType: 'off',
       titleSuffix: ' · Admin Studio',
       description: 'Content & access management studio',
     },
     components: {
       graphics: { Logo: '/cms/admin/Brand#Logo', Icon: '/cms/admin/Brand#Icon' },
-      beforeLogin: ['/cms/admin/LoginHero#LoginHero'],
+      beforeLogin: ['/cms/admin/LoginHero#LoginHero', '/cms/admin/LoginTurnstile#LoginTurnstile'],
       afterLogin: ['/cms/admin/LoginFooter#LoginFooter'],
       beforeDashboard: ['/cms/admin/Dashboard#Dashboard'],
       Nav: '/cms/admin/Nav#Nav',
@@ -222,6 +233,6 @@ export default buildConfig({
     // workerd cannot load `drizzle-kit/api` via `require.resolve`, so disable dev schema push inside Workers.
     push: !cfEnv.isWorkersRuntime,
     // Dev (Node) pushes the schema on the fly; production (Cloudflare Workers) runs these instead.
-    prodMigrations: migrations,
+    prodMigrations,
   }),
 });

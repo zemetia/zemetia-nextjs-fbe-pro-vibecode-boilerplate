@@ -43,6 +43,7 @@ import { Icon as Icon_30ebd91e9e497d4885819d35d826364a } from '../../../cms/admi
 import { Logo as Logo_30ebd91e9e497d4885819d35d826364a } from '../../../cms/admin/Brand'
 import { HeaderActions as HeaderActions_977e40403fbb122fb176732cfdac11cf } from '../../../cms/admin/HeaderActions'
 import { LoginFooter as LoginFooter_fbd416d8195cd60426e0b89ee6ec7b03 } from '../../../cms/admin/LoginFooter'
+import { LoginTurnstile as LoginTurnstile_fbd416d8195cd60426e0b89ee6ec7b03 } from '../../../cms/admin/LoginTurnstile'
 import { NavAccessLinks as NavAccessLinks_41d1ba4b7ed9102dbd8adbbc871f46b1 } from '../../../cms/admin/NavAccessLinks'
 import { Dashboard as Dashboard_bcc9457ef7c3b677576160df84c91a20 } from '../../../cms/admin/Dashboard'
 import { LoginHero as LoginHero_2784f63f2bf58d568f0b8fa8bab1952c } from '../../../cms/admin/LoginHero'
@@ -99,6 +100,7 @@ export const importMap = {
   "/cms/admin/Brand#Logo": Logo_30ebd91e9e497d4885819d35d826364a,
   "/cms/admin/HeaderActions#HeaderActions": HeaderActions_977e40403fbb122fb176732cfdac11cf,
   "/cms/admin/LoginFooter#LoginFooter": LoginFooter_fbd416d8195cd60426e0b89ee6ec7b03,
+  "/cms/admin/LoginTurnstile#LoginTurnstile": LoginTurnstile_fbd416d8195cd60426e0b89ee6ec7b03,
   "/cms/admin/NavAccessLinks#NavAccessLinks": NavAccessLinks_41d1ba4b7ed9102dbd8adbbc871f46b1,
   "/cms/admin/Dashboard#Dashboard": Dashboard_bcc9457ef7c3b677576160df84c91a20,
   "/cms/admin/LoginHero#LoginHero": LoginHero_2784f63f2bf58d568f0b8fa8bab1952c,

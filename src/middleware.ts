@@ -2,6 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+import { privateCacheControl, publicPageCacheControl, SESSION_COOKIE } from './config/cache-policy';
 import { routing } from './i18n/routing';
 import { applyRateLimit } from './proxy/rate-limit';
 import { applySecurityHeaders } from './proxy/security-headers';
@@ -17,12 +18,28 @@ export async function middleware(request: NextRequest) {
   if (rateLimited) return rateLimited;
 
   // Admin, API, preview, and monitoring routes — skip intl routing, only security headers
-  if (BYPASS_INTL.test(request.nextUrl.pathname)) {
-    return applySecurityHeaders(NextResponse.next());
+  const { pathname } = request.nextUrl;
+  if (BYPASS_INTL.test(pathname)) {
+    const response = NextResponse.next();
+    // Admin, API and preview responses must never sit in a shared cache.
+    const cacheControl = privateCacheControl(pathname, request.method);
+    if (cacheControl) response.headers.set('Cache-Control', cacheControl);
+    return applySecurityHeaders(response);
   }
 
   // Page routes — intl locale routing + security headers
-  return applySecurityHeaders(intlMiddleware(request));
+  const response = intlMiddleware(request);
+  // Redirects (locale negotiation) are never shared; real pages get the short public window.
+  if (!response.headers.has('location')) {
+    const cacheControl = publicPageCacheControl(
+      pathname,
+      request.method,
+      request.cookies.has(SESSION_COOKIE),
+      routing.locales,
+    );
+    if (cacheControl) response.headers.set('Cache-Control', cacheControl);
+  }
+  return applySecurityHeaders(response);
 }
 
 export const config = {

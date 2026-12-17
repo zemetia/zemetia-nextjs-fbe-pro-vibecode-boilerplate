@@ -77,17 +77,9 @@ export async function Dashboard({ payload, user }: Props) {
     return typeof pageScope === 'object' ? { and: [statusFilter, pageScope] } : statusFilter;
   };
 
-  const [
-    published,
-    drafts,
-    media,
-    usersCount,
-    rolesCount,
-    auditCount,
-    home,
-    recentPages,
-    recentAudits,
-  ] = await Promise.all([
+  // D1 is a single SQLite writer behind a Worker with 128 MB: run the queries in small waves
+  // instead of one 9-way burst so the dashboard never spikes memory or connection load.
+  const [published, drafts, media] = await Promise.all([
     canViewPages
       ? payload.count({ collection: 'pages', where: pageWhere('published') })
       : Promise.resolve({ totalDocs: 0 }),
@@ -100,11 +92,17 @@ export async function Dashboard({ payload, user }: Props) {
           ...(typeof mediaScope === 'object' ? { where: mediaScope as Where } : {}),
         })
       : Promise.resolve({ totalDocs: 0 }),
+  ]);
+
+  const [usersCount, rolesCount, auditCount] = await Promise.all([
     canViewUsers ? payload.count({ collection: 'users' }) : Promise.resolve({ totalDocs: 0 }),
     canViewRoles ? payload.count({ collection: 'roles' }) : Promise.resolve({ totalDocs: 0 }),
     canViewAuditLogs
       ? payload.count({ collection: 'audit-logs' })
       : Promise.resolve({ totalDocs: 0 }),
+  ]);
+
+  const [home, recentPages, recentAudits] = await Promise.all([
     canViewPages
       ? payload.find({
           collection: 'pages',
