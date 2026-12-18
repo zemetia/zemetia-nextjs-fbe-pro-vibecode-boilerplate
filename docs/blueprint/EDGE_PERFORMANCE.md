@@ -34,6 +34,7 @@ Env: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (public) + `TURNSTILE_SECRET_KEY` (secret)
 - Both set → enforced. Either missing → verification is skipped with a one-time `console.warn` (never locks the admin out; also the local-dev default).
 - The widget (`src/cms/admin/TurnstileWidget.tsx`, shown via `beforeLogin`) loads `challenges.cloudflare.com/turnstile/v0/api.js` only on the login screen and sends the token as the `x-turnstile-token` header on `POST /api/users/login`.
 - `Users.hooks.beforeOperation` (`src/lib/turnstile/hook.ts`) verifies the token with `siteverify` **before** Payload looks up the user or checks the password. Missing/invalid → `403`; Cloudflare unreachable → `403` (fail closed). Local API calls (seeding, scripts) are exempt.
+- **Exemption:** `POST /api/users/first-register` (creates the first admin, then logs in internally) is exempt. Payload's create-first-user view has no login slots, so no widget can render there, and the route only works while zero users exist. Without the exemption the internal login is rejected with `403` and the first admin can never be created.
 - The site key is read at request time on the server, so it can be changed without a rebuild.
 
 Create the widget (Dashboard → Turnstile → Add widget): name, hostnames = production domain + `localhost`, mode **Managed**. Copy the site key into `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (Worker var in `cloudflare.config.ts`/dashboard) and store the secret with `npx cf secret put TURNSTILE_SECRET_KEY`. For local testing use Cloudflare's dummy keys (see `.env.example`).

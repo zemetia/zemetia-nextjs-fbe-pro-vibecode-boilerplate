@@ -3,10 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { requireTurnstileOnLogin } from './hook';
 
-const run = (operation: string, headers: Record<string, string> = {}, payloadAPI = 'REST') =>
+const run = (
+  operation: string,
+  headers: Record<string, string> = {},
+  payloadAPI = 'REST',
+  url = 'https://x.test/api/users/login',
+) =>
   requireTurnstileOnLogin({
     operation,
-    req: { headers: new Headers(headers), payloadAPI } as unknown as PayloadRequest,
+    req: { headers: new Headers(headers), payloadAPI, url } as unknown as PayloadRequest,
   } as never);
 
 afterEach(() => {
@@ -15,6 +20,14 @@ afterEach(() => {
 });
 
 describe('requireTurnstileOnLogin', () => {
+  it('exempts the first-register bootstrap (no widget can render there)', async () => {
+    vi.stubEnv('TURNSTILE_SECRET_KEY', 's');
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'k');
+    await expect(
+      run('login', {}, 'REST', 'https://x.test/api/users/first-register'),
+    ).resolves.toBeUndefined();
+  });
+
   it('lets everything through when Turnstile is not configured', async () => {
     vi.stubEnv('TURNSTILE_SECRET_KEY', '');
     vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', '');
