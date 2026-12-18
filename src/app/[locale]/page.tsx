@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { CmsPage, cmsMetadata } from '@/components/cms/CmsPage';
 import { Footer } from '@/components/layout/Footer';
@@ -32,6 +32,9 @@ type Props = {
 
 const resolveLocale = (value: string): Locale =>
   routing.locales.includes(value as Locale) ? (value as Locale) : routing.defaultLocale;
+
+// ISR: vinext's response store keeps the rendered HTML for 60s (see docs/blueprint/EDGE_PERFORMANCE.md).
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -144,6 +147,7 @@ async function StarterFallback({ locale }: { locale: Locale }) {
 export default async function HomePage({ params }: Props) {
   const { locale: rawLocale } = await params;
   const locale = resolveLocale(rawLocale);
+  setRequestLocale(locale);
   const [page, navigation, settings] = await Promise.all([
     cmsService.getPage('home', locale).catch(() => null),
     cmsService.getNavigation(locale).catch(() => null),

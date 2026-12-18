@@ -25,9 +25,10 @@
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build",
     "start:vinext": "vite preview",
-    "deploy": "vinext-cloudflare deploy",
-    "deploy:vinext": "vinext-cloudflare deploy",
+    "deploy": "npm run db:migrate:remote && vinext-cloudflare deploy",
+    "deploy:vinext": "npm run db:migrate:remote && vinext-cloudflare deploy",
     "deploy:response-store": "cf deploy --prebuilt --mode production --worker template-app-response-store",
+    "db:migrate:remote": "tsx scripts/migrate-remote.ts",
     "seed:direct": "payload run scripts/seed-direct.ts",
     "cf-types": "cf workers types"
   },

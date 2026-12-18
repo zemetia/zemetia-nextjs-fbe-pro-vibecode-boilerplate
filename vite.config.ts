@@ -169,6 +169,36 @@ function stubPostHogServer(): Plugin {
 }
 
 /**
+ * Migrations never run inside the Worker (`npm run deploy` applies them remotely first), so keep the
+ * migration DDL and the Node-only remote-D1 client out of the RSC/SSR bundles.
+ */
+function stubWorkerMigrations(): Plugin {
+  const migrationsId = '\0virtual:stub-worker-migrations';
+  const remoteD1Id = '\0virtual:stub-worker-remote-d1';
+  return {
+    name: 'stub-worker-migrations',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(id, importer) {
+      const envName = this.environment?.name;
+      if (envName !== 'rsc' && envName !== 'ssr') return undefined;
+      if (!importer?.replaceAll('\\', '/').endsWith('/src/payload.config.ts')) return undefined;
+      if (id === './migrations' || id === './migrations/index' || id === './migrations/index.ts') {
+        return migrationsId;
+      }
+      if (id === './cms/remote-d1' || id === './cms/remote-d1.ts') return remoteD1Id;
+      return undefined;
+    },
+    load(id) {
+      if (id === migrationsId) return 'export const migrations = [];\n';
+      if (id === remoteD1Id)
+        return 'export async function createRemoteD1Binding() { return {}; }\n';
+      return undefined;
+    },
+  };
+}
+
+/**
  * React 19 dev builds call `console.createTask(...)` whenever `console.createTask`
  * is truthy. In workerd (`nodejs_compat`), `node:console` exposes `createTask` as a
  * stub that throws `The Console.createTask method is not implemented`, aborting
@@ -256,6 +286,7 @@ export default defineConfig({
     stubNativeSharp(),
     stubNextOg(),
     stubUndici(),
+    stubWorkerMigrations(),
     pruneDateFnsLocales(),
     stubPostHogServer(),
     vinext({

@@ -21,7 +21,6 @@ import { Pages } from './collections/Pages';
 import { Roles } from './collections/Roles';
 import { Users } from './collections/Users';
 import { appUrl } from './config/app-url';
-import { resolveProdMigrations } from './lib/db/pending-migrations';
 import { migrations } from './migrations';
 
 const filename = fileURLToPath(import.meta.url);
@@ -58,6 +57,12 @@ async function resolveCloudflareEnv(): Promise<ResolvedCloudflareEnv> {
     }
   } catch {
     // Outside Cloudflare Workers (Payload CLI, scripts, Next dev)
+  }
+
+  // Deploy-time migrations (scripts/migrate-remote.ts): talk to the remote D1 over Cloudflare's REST API.
+  if (process.env['PAYLOAD_REMOTE_D1'] === 'true') {
+    const { createRemoteD1Binding } = await import('./cms/remote-d1');
+    return { d1: await createRemoteD1Binding(), r2: {} as R2Binding, isWorkersRuntime: false };
   }
 
   if (process.env['PAYLOAD_MIGRATING'] === 'true') {
@@ -111,13 +116,13 @@ const siteUrl = (/^https?:\/\//.test(rawSiteUrl) ? rawSiteUrl : `https://${rawSi
 );
 const resolvedSecret = cfEnv.secret || payloadSecret;
 
-// Workers only (Node/dev pushes the schema itself): skip Payload's per-cold-start migration pass when nothing is pending.
-const prodMigrations = cfEnv.isWorkersRuntime
-  ? await resolveProdMigrations(
-      migrations,
-      cfEnv.d1 as unknown as Parameters<typeof resolveProdMigrations>[1],
-    )
-  : migrations;
+// Never migrate inside the Worker (each cold start would re-check sqlite_master). Migrations run at
+// deploy time: `npm run deploy` -> `npm run db:migrate:remote`. Node/CLI only.
+const prodMigrations =
+  !cfEnv.isWorkersRuntime &&
+  (process.env['NODE_ENV'] === 'production' || process.env['PAYLOAD_RUN_MIGRATIONS'] === 'true')
+    ? migrations
+    : undefined;
 
 const isLocalDevSite = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(siteUrl);
 const csrfOrigins = isLocalDevSite
@@ -233,6 +238,6 @@ export default buildConfig({
     // workerd cannot load `drizzle-kit/api` via `require.resolve`, so disable dev schema push inside Workers.
     push: !cfEnv.isWorkersRuntime,
     // Dev (Node) pushes the schema on the fly; production (Cloudflare Workers) runs these instead.
-    prodMigrations,
+    ...(prodMigrations ? { prodMigrations } : {}),
   }),
 });

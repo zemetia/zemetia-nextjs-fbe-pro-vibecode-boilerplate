@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { JetBrains_Mono, Outfit } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { appUrl } from '@/config/app-url';
 import { routing } from '@/i18n/routing';
@@ -56,6 +56,8 @@ export default async function LocaleLayout({ children, params }: Props) {
     notFound();
   }
 
+  // Opts the tree into static/ISR rendering (no per-request header read) so the response store can cache it.
+  setRequestLocale(locale);
   const messages = await getMessages();
 
   return (

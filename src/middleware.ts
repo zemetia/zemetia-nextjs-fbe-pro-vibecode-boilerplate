@@ -2,7 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-import { privateCacheControl, publicPageCacheControl, SESSION_COOKIE } from './config/cache-policy';
+import { privateCacheControl } from './config/cache-policy';
 import { routing } from './i18n/routing';
 import { applyRateLimit } from './proxy/rate-limit';
 import { applySecurityHeaders } from './proxy/security-headers';
@@ -27,24 +27,18 @@ export async function middleware(request: NextRequest) {
     return applySecurityHeaders(response);
   }
 
-  // Page routes — intl locale routing + security headers
-  const response = intlMiddleware(request);
-  // Redirects (locale negotiation) are never shared; real pages get the short public window.
-  if (!response.headers.has('location')) {
-    const cacheControl = publicPageCacheControl(
-      pathname,
-      request.method,
-      request.cookies.has(SESSION_COOKIE),
-      routing.locales,
-    );
-    if (cacheControl) response.headers.set('Cache-Control', cacheControl);
-  }
-  return applySecurityHeaders(response);
+  // Remaining page routes (e.g. `/` locale negotiation) — intl routing + security headers.
+  // Locale-prefixed public pages never reach this function (see matcher).
+  return applySecurityHeaders(intlMiddleware(request));
 }
 
 export const config = {
   matcher: [
-    // All routes except static assets and SEO files — /api is included so rate limiting applies
-    '/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|llms.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)).*)',
+    // Locale-prefixed public pages (/en, /id, /en/about, /en/any/cms/slug) are excluded on purpose:
+    // vinext treats every route matched by middleware as dynamic (X-Vinext-Cache: BYPASS), which
+    // disables the response-store HTML cache. Their security headers come from next.config.ts
+    // `headers()`. `forbidden` stays on middleware. Keep the locale list in sync with i18n/routing.
+    // Everything else except static assets, R2 media files and SEO files — /api is included so rate limiting applies.
+    '/((?!(?:en|id)(?:/(?!forbidden(?:/|$))|$)|_next/static|_next/image|api/media/file/|favicon\\.ico|sitemap\\.xml|robots\\.txt|llms\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)).*)',
   ],
 };

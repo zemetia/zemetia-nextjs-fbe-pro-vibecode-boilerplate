@@ -3,7 +3,7 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import { withPayload } from '@payloadcms/next/withPayload';
 
-import { cacheHeaderRules } from './src/config/cache-policy';
+import { securityHeaders } from './src/config/security-headers';
 import { routing } from './src/i18n/routing';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
@@ -11,7 +11,13 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const nextConfig: NextConfig = {
   typedRoutes: true,
   serverExternalPackages: ['miniflare', 'workerd'],
-  headers: async () => cacheHeaderRules(routing.locales),
+  // Security headers for locale pages, which bypass the middleware so they stay cacheable (see matcher).
+  headers: async () => [
+    {
+      source: `/:locale(${routing.locales.join('|')})/:path*`,
+      headers: securityHeaders(process.env['NODE_ENV'] === 'production'),
+    },
+  ],
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [],
