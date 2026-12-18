@@ -2,9 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 
+import { createTokenGate } from '@/lib/turnstile/token-gate';
+
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const LOGIN_PATH = /\/api\/users\/login(?:\?|$)/;
 const HEADER = 'x-turnstile-token';
+const TOKEN_WAIT_MS = 15_000;
 
 interface TurnstileApi {
   render: (el: HTMLElement, options: Record<string, unknown>) => string;
@@ -44,7 +47,7 @@ export function TurnstileWidget({ siteKey }: { siteKey: string }) {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let token = '';
+    const gate = createTokenGate();
     let widgetId: string | undefined;
     let cancelled = false;
     const nativeFetch = window.fetch;
@@ -54,12 +57,14 @@ export function TurnstileWidget({ siteKey }: { siteKey: string }) {
       if (!LOGIN_PATH.test(url)) return nativeFetch(input, init);
 
       const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : {}));
+      // Wait for a token if none is ready yet (first click too early, or a quick retry while the
+      // widget is re-issuing one after the previous attempt) instead of sending the login empty.
+      const token = await gate.take(TOKEN_WAIT_MS);
       if (token) headers.set(HEADER, token);
       try {
         return await nativeFetch(input, { ...init, headers });
       } finally {
         // Tokens are single use; ask for a fresh one for the next attempt.
-        token = '';
         if (widgetId) window.turnstile?.reset(widgetId);
       }
     };
@@ -71,15 +76,9 @@ export function TurnstileWidget({ siteKey }: { siteKey: string }) {
           sitekey: siteKey,
           appearance: 'interaction-only',
           theme: 'auto',
-          callback: (value: string) => {
-            token = value;
-          },
-          'expired-callback': () => {
-            token = '';
-          },
-          'error-callback': () => {
-            token = '';
-          },
+          callback: (value: string) => gate.set(value),
+          'expired-callback': () => gate.clear(),
+          'error-callback': () => gate.clear(),
         });
       })
       .catch(() => undefined);
